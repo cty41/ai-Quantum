@@ -14,8 +14,9 @@ English boundary, in short: supported scope is A-share liquidity repair inside a
 2. [docs/strategy.md](docs/strategy.md)，这是纪律正文。一次观察的顺序是：使用者输入，证据，入场或观察，持有或退出，复盘。同一份记录见 [docs/trade-record.md](docs/trade-record.md)。
 3. 收盘、融资、同业和成交均价读 [skills/liquidity-repair/SKILL.md](skills/liquidity-repair/SKILL.md)。哪一项是原始配方、哪一项是后续扩展、哪一项仍未解决，看 [coverage.md](skills/liquidity-repair/coverage.md)。
 4. 需要开盘前检查时再读 [skills/pre-open-overnight-risk-check/SKILL.md](skills/pre-open-overnight-risk-check/SKILL.md)，然后用来源指南和输出模板。收集方法是 `2026-11-23`：原则驱动，必试渠道覆盖审计，按影响链筛选。四条原则和待生效日历留在技能正文，不在这里抄。仓位跨午休时的下午开盘前补核在流动性修复技能，不由盘前检查代替。
-5. 单笔过程、能力盘点和证据分级读 [docs/cases/300308-2026-11.md](docs/cases/300308-2026-11.md)、[docs/inventory.md](docs/inventory.md) 和 [docs/evidence-contract.md](docs/evidence-contract.md)。案例价位不要写回通用规则。
-6. [llms.txt](llms.txt) 只是文件导航，不是另一套规则。
+5. 和使用者谈一笔不确定的交易时，读 [skills/short-term-dialogue-principles/SKILL.md](skills/short-term-dialogue-principles/SKILL.md)：先问清持有窗口、假设、失效条件和是否接受融资或隔夜，再解释盘面。它只管怎么谈，不含观察字段和判定。
+6. 单笔过程、能力盘点和证据分级读 [docs/cases/300308-2026-11.md](docs/cases/300308-2026-11.md)、[docs/inventory.md](docs/inventory.md) 和 [docs/evidence-contract.md](docs/evidence-contract.md)。案例价位不要写回通用规则。
+7. [llms.txt](llms.txt) 只是文件导航，不是另一套规则。
 
 <a id="routing"></a>
 
@@ -67,6 +68,7 @@ English boundary, in short: supported scope is A-share liquidity repair inside a
 | [skills/pre-open-overnight-risk-check/output-template.md](skills/pre-open-overnight-risk-check/output-template.md) | 空白检查记录 |
 | [skills/pre-open-overnight-risk-check/examples/config.example.yaml](skills/pre-open-overnight-risk-check/examples/config.example.yaml) | 公开示例配置 |
 | [skills/pre-open-overnight-risk-check/examples/acceptance/](skills/pre-open-overnight-risk-check/examples/acceptance/01-complete-run.md) | 合成验收例的起始一则 |
+| [skills/short-term-dialogue-principles/SKILL.md](skills/short-term-dialogue-principles/SKILL.md) | 短线观察对话原则。只管怎么谈，不是买卖规则 |
 
 没有交易程序、依赖清单或安装命令。文档检查是 `python3 scripts/check_docs.py`，并由 [.github/workflows/docs-check.yml](.github/workflows/docs-check.yml) 在 pull request 和 `main` 上运行。Passing this check does not validate trading performance。通过这次检查并不表示交易方法有效。许可证是根目录的 [LICENSE](LICENSE)（MIT，版权人 Frank Cheng，2026）。`skills/*/SKILL.md` 不会被普通的 Cursor 或其他代理自动安装。
 
@@ -78,7 +80,7 @@ English boundary, in short: supported scope is A-share liquidity repair inside a
 
 - 改纪律时改 [docs/strategy.md](docs/strategy.md)。不要把全文复制进 README、本文件或 `llms.txt`。
 - 中英 README 使用同一组锚点：`purpose`、`naming`、`status`、`quick-start`、`workflows`、`data`、`limitations`、`docs`、`public`、`license`。改一边时核对另一边的事实，而不是各写各的。
-- 两份技能的 `name` 分别保持 `liquidity-repair` 和 `pre-open-overnight-risk-check`。示例配置保持独立文件，不要把其中的证券或价位写进通用规则。未解决的 20 日窗口、停牌、复权和十字星比例不要擅自填成数字。
+- 三份技能的 `name` 分别保持 `liquidity-repair`、`pre-open-overnight-risk-check` 和 `short-term-dialogue-principles`。第三份只写对话协议，不写观察字段。示例配置保持独立文件，不要把其中的证券或价位写进通用规则。未解决的 20 日窗口、停牌、复权和十字星比例不要擅自填成数字。
 - 验收例保持 `synthetic: true`，并写明不是真实行情。不要用后来才知道的信息把合成例子改成看似真实的历史事件。
 - 新增链接只用本仓库内已经存在的相对路径。
 - 许可证保持仓库根目录的 MIT `LICENSE`。版权人是 Frank Cheng，年份是 2026。再分发须保留版权声明和许可声明。不要另写法律意见，也不要在 MIT 之外加使用限制。所有者没有明确更换之前，不要改成别的许可证。

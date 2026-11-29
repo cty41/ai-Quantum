@@ -29,7 +29,7 @@ A clone is research notes. It is not a trading or monitoring system that is alre
 | In this clone | Not in this clone |
 | --- | --- |
 | Evidence-driven A-share research: liquidity-repair observation over several trading days to several weeks, pre-open risk analysis, trade records, and review | Market or news adapters, and no live fetcher |
-| Two checklist skills that stay under `skills/`. Open them inside a complete clone with the agent host you already use. There is no universal install command | A broker connection, an installed scheduler, or automatic orders |
+| Checklist skills and one dialogue-principles skill that stay under `skills/`. Open them inside a complete clone with the agent host you already use. There is no universal install command | A broker connection, an installed scheduler, or automatic orders |
 | Blank plan and review cards, and the rules for one shared trade record | Validated profitability or a statistical edge. No backtest is published |
 | Examples marked synthetic, and the documentation check `python3 scripts/check_docs.py` | Automatic skill installation. Ordinary Cursor or other agents do not auto-install those files |
 | | The original environment's three private routines. They are not in this repository, and a clone does not install them |
@@ -41,6 +41,8 @@ The addresses in the [pre-open source guide](skills/pre-open-overnight-risk-chec
 ## Quick start
 
 There is no install command or start command. The supported use is to clone the whole repository and read it inside that complete clone. The documentation check is `python3 scripts/check_docs.py`. Passing this check does not validate trading performance. A pass means the links, fields, synthetic-fixture labels, and the decimal examples already written in the repository agree. The hold-versus-sell arithmetic is `python3 scripts/hold_sell.py docs/examples/hold-sell/synthetic-unknown.json`. Passing that arithmetic does not mean holding is better, and it does not validate trading performance.
+
+Short-term observation dialogue is intended for users with some secondary-market investment competence, not for basic investment education or assistant-designed trading frameworks. Supply the holding horizon, hypothesis, invalidation conditions, and whether financing, leverage, or overnight holding is acceptable; for an existing position, also state the exit conditions. Use the [trade plan](docs/templates/trade-plan.md) to organize these inputs. Under the [dialogue principles](skills/short-term-dialogue-principles/SKILL.md), the assistant asks only about missing items rather than filling them in, challenges assumptions, verifies evidence, and preserves dissent.
 
 The first time through, follow one existing synthetic record. It is not current market advice. For a real observation, copy a template to a private place and do not commit the filled card.
 
@@ -133,6 +135,7 @@ The checks live in the strategy, the [liquidity indicators](skills/liquidity-rep
 | [docs/maintenance.md](docs/maintenance.md) | How to maintain a complete clone, and the boundary around private copies in the original environment |
 | [skills/liquidity-repair/SKILL.md](skills/liquidity-repair/SKILL.md) | Liquidity-repair recipes, indicator dictionary, coverage matrix, output template, and the Yizhongtian example |
 | [skills/pre-open-overnight-risk-check/](skills/pre-open-overnight-risk-check/SKILL.md) | Pre-open skill, sources, template, example, and synthetic cases |
+| [skills/short-term-dialogue-principles/SKILL.md](skills/short-term-dialogue-principles/SKILL.md) | Short-term dialogue principles: hypothesis before reading the tape, facts, interpretation, and decisions kept apart, graded evidence, dissent kept, review by process. Not a trading rule set |
 
 The files under `skills/pre-open-overnight-risk-check/examples/acceptance/` and `docs/examples/synthetic/` are synthetic. They are not market data or news.
 

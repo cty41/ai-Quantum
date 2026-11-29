@@ -4,7 +4,7 @@
 
 This file is a map of paths in this repository. It does not load those files, install `skills/*/SKILL.md`, start a job, or grant authorization. Ordinary Cursor and other agents do not auto-install `skills/*/SKILL.md` from a clone. Host safety rules and the user's own authorization still apply. Read the skills inside a complete clone; copying a skill directory out breaks links to `../../docs`. Canonical rules are not copied here. Entry notes `2026-11-14.4`; the discipline is `2026-11-27` (previous discipline text `2026-11-23.1`; earlier public text `2026-11-14.3`); hold-versus-sell notes `2026-11-14.5`; pre-open collection method `2026-11-23`: [CHANGELOG.md](CHANGELOG.md). License: [MIT](LICENSE), copyright Frank Cheng, 2026. Documentation check: `python3 scripts/check_docs.py`. Passing this check does not validate trading performance. Hold-versus-sell arithmetic: `python3 scripts/hold_sell.py`. It does not validate trading performance. Missing, stale, conflicting, or unresolved-basis data still requires "check incomplete" (检查不完整).
 
-What a clone ships: evidence-driven A-share liquidity-repair notes for several trading days to several weeks, two checklist skills, blank trade-record templates, synthetic examples, the documentation check, and the hold-versus-sell arithmetic. It does not ship a market or news adapter, a live fetcher, a broker connection, an installed scheduler, auto-trading, validated profitability, or automatic skill installation. Reference links in the pre-open source guide are not executable adapters. The original host's three private routines are not shipped or installed with a clone. Host tools, if the user has any, are host capabilities, not adapters in this repository.
+What a clone ships: evidence-driven A-share liquidity-repair notes for several trading days to several weeks, two checklist skills and one dialogue-principles skill, blank trade-record templates, synthetic examples, the documentation check, and the hold-versus-sell arithmetic. It does not ship a market or news adapter, a live fetcher, a broker connection, an installed scheduler, auto-trading, validated profitability, or automatic skill installation. Reference links in the pre-open source guide are not executable adapters. The original host's three private routines are not shipped or installed with a clone. Host tools, if the user has any, are host capabilities, not adapters in this repository.
 
 ## Start
 
@@ -31,13 +31,14 @@ What a clone ships: evidence-driven A-share liquidity-repair notes for several t
 - [Trade plan template](docs/templates/trade-plan.md): blank card; filled copies stay private
 - [Review template](docs/templates/review.md): blank card. Classify proposal, user-reported, and brokerage-verified executions separately
 - [Evidence contract](docs/evidence-contract.md): cutoff, source status, facts, inference, gaps. Max data age is caller-supplied, not a validated default
-- [Inventory](docs/inventory.md): historical ad hoc capabilities, the two skills, checks that stay inside them, and missing adapters
+- [Inventory](docs/inventory.md): historical ad hoc capabilities, the skills, checks that stay inside them, and missing adapters
 - [Maintenance](docs/maintenance.md): maintain a complete clone. Private routines in the original environment are not in this repository and are absent after a clone
 - [300308 case](docs/cases/300308-2026-11.md): one authorized trade record. Not a proven edge, and not a source of universal price levels
 - [Pre-open skill](skills/pre-open-overnight-risk-check/SKILL.md): principle-driven checklist, must-attempt coverage audit, impact chains including directionally positive official notices. Announced but not-yet-effective rules stay on the observation calendar. Same-day lunch releases are outside this check. Slug `pre-open-overnight-risk-check`. Method `2026-11-23`. Longer-term fundamentals still only check a sudden material negative inside the holding window
 - [Source guide](skills/pre-open-overnight-risk-check/sources.md): candidate reference links, not an executable adapter or a connected integration
 - [Output template](skills/pre-open-overnight-risk-check/output-template.md): blank pre-open record
 - [Example configuration](skills/pre-open-overnight-risk-check/examples/config.example.yaml): public example only, not a holding and not a scheduler
+- [Short-term dialogue skill](skills/short-term-dialogue-principles/SKILL.md): how an uncertain trade is talked through. Hypothesis first, facts, interpretation, and decisions kept apart, graded evidence, dissent kept, review by process. Not a rule set and not an order path
 
 ## Status
 

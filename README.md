@@ -29,7 +29,7 @@
 | 这份克隆里有 | 这份克隆里没有 |
 | --- | --- |
 | 证据驱动的 A 股研究：数个交易日至数周的流动性修复观察、盘前风险分析、交易记录和复盘 | 行情或新闻适配器，也没有实况抓取 |
-| 两份留在 `skills/` 里的检查技能。在完整克隆中按你所用的代理自己打开，没有统一安装命令 | 券商连接、已安装的调度器、自动下单 |
+| 留在 `skills/` 里的检查技能和一份对话原则。在完整克隆中按你所用的代理自己打开，没有统一安装命令 | 券商连接、已安装的调度器、自动下单 |
 | 空白计划、空白复盘，以及同一份交易记录的写法 | 已经验证的盈利或统计优势，也没有回测结果 |
 | 标明为合成的例子，以及文档检查 `python3 scripts/check_docs.py` | 自动安装技能。普通的 Cursor 或其他代理不会因为仓库里有这些文件就自动安装它们 |
 | | 原创环境里的三条私人例程。它们不在本仓库，克隆不会安装它们 |
@@ -41,6 +41,8 @@
 ## 快速开始
 
 本仓库没有安装命令或启动命令。支持的用法是克隆整个仓库，在这份完整克隆里阅读和使用。文档检查命令是 `python3 scripts/check_docs.py`。通过这次检查并不表示交易方法有效。通过只说明链接、字段、合成例标签和仓库里已经写下的十进制算式一致。持有与现在卖出的条件演算是 `python3 scripts/hold_sell.py docs/examples/hold-sell/synthetic-unknown.json`。通过这次演算并不表示继续持有更划算，也不表示交易方法有效。
+
+本项目的短线观察对话面向具备一定二级市场投资能力的使用者，不提供基础投资教学或代拟交易框架。开始前自行准备持有窗口、交易假设、失效条件，以及是否接受融资、加杠杆或隔夜持有；已有仓位另写退出条件。可用 [交易计划卡](docs/templates/trade-plan.md) 整理，助手按 [对话原则](skills/short-term-dialogue-principles/SKILL.md) 只追问缺项，不代填，负责质询、核证和保留反对。
 
 第一次先走通一份已有的合成记录，不要把它当成当前行情或交易建议。真实观察另抄模板到私人位置，不要把填好的卡片提交回来。
 
@@ -133,6 +135,7 @@
 | [docs/maintenance.md](docs/maintenance.md) | 完整克隆的维护方式，以及原创环境私人副本的界限 |
 | [skills/liquidity-repair/SKILL.md](skills/liquidity-repair/SKILL.md) | 流动性修复配方、指标字典、覆盖说明、输出模板和易中天示例 |
 | [skills/pre-open-overnight-risk-check/](skills/pre-open-overnight-risk-check/SKILL.md) | 盘前检查技能、来源、模板、示例和合成验收例 |
+| [skills/short-term-dialogue-principles/SKILL.md](skills/short-term-dialogue-principles/SKILL.md) | 短线观察对话原则：先问清假设再解释盘面，事实、解释与决定分开，证据分级，保留反对，复盘对过程。不是买卖规则 |
 
 合成验收例在 `skills/pre-open-overnight-risk-check/examples/acceptance/` 和 `docs/examples/synthetic/`，不是真实行情或新闻。
 
