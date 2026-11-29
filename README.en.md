@@ -29,9 +29,10 @@ A clone is research notes. It is not a trading or monitoring system that is alre
 | In this clone | Not in this clone |
 | --- | --- |
 | Evidence-driven A-share research: liquidity-repair observation over several trading days to several weeks, pre-open risk analysis, trade records, and review | Market or news adapters, and no live fetcher |
-| Checklist skills and one dialogue-principles skill that stay under `skills/`. Open them inside a complete clone with the agent host you already use. There is no universal install command | A broker connection, an installed scheduler, or automatic orders |
+| Checklist skills, one dialogue-principles skill, and a live-trade-log skill that stay under `skills/`. Open them inside a complete clone with the agent host you already use. There is no universal install command | A broker connection, an installed scheduler, or automatic orders |
 | Blank plan and review cards, and the rules for one shared trade record | Validated profitability or a statistical edge. No backtest is published |
 | Examples marked synthetic, and the documentation check `python3 scripts/check_docs.py` | Automatic skill installation. Ordinary Cursor or other agents do not auto-install those files |
+| A public live trade log and `python3 scripts/live_log.py`: direction, fill price, strategy-subaccount weight, and gross return only | Share counts, amounts, fee details, accounts, total capital, or other holdings. The local ledger is not shipped with a clone |
 | | The original environment's three private routines. They are not in this repository, and a clone does not install them |
 
 The addresses in the [pre-open source guide](skills/pre-open-overnight-risk-check/sources.md) are reference links, not an executable adapter. The original single-name closing-shape alert and the daily three-name volume review intended since 2026-11-13 are different. The latter is not a deployed program. Passing this check does not validate trading performance. The license is the [MIT License](LICENSE) at the repository root. The copyright holder is Frank Cheng, year 2026.
@@ -40,7 +41,7 @@ The addresses in the [pre-open source guide](skills/pre-open-overnight-risk-chec
 
 ## Quick start
 
-There is no install command or start command. The supported use is to clone the whole repository and read it inside that complete clone. The documentation check is `python3 scripts/check_docs.py`. Passing this check does not validate trading performance. A pass means the links, fields, synthetic-fixture labels, and the decimal examples already written in the repository agree. The hold-versus-sell arithmetic is `python3 scripts/hold_sell.py docs/examples/hold-sell/synthetic-unknown.json`. Passing that arithmetic does not mean holding is better, and it does not validate trading performance.
+There is no install command or start command. The supported use is to clone the whole repository and read it inside that complete clone. The documentation check is `python3 scripts/check_docs.py`. Passing this check does not validate trading performance. A pass means the links, fields, synthetic-fixture labels, and the decimal examples already written in the repository agree. The hold-versus-sell arithmetic is `python3 scripts/hold_sell.py docs/examples/hold-sell/synthetic-unknown.json`. The live trade log demo is `python3 scripts/live_log.py report --ledger docs/examples/live-log/synthetic-ledger.json`; that ledger is marked synthetic and is not a real fill. Passing either arithmetic does not validate trading performance.
 
 Short-term observation dialogue is intended for users with some secondary-market investment competence, not for basic investment education or assistant-designed trading frameworks. Supply the holding horizon, hypothesis, invalidation conditions, and whether financing, leverage, or overnight holding is acceptable; for an existing position, also state the exit conditions. Use the [trade plan](docs/templates/trade-plan.md) to organize these inputs. Under the [dialogue principles](skills/short-term-dialogue-principles/SKILL.md), the assistant asks only about missing items rather than filling them in, challenges assumptions, verifies evidence, and preserves dissent.
 
@@ -81,6 +82,7 @@ One [trade record](docs/trade-record.md) is reused. Each check answers three que
 | Multi-day to multi-week liquidity-repair observation, holding, and exit | [docs/strategy.md](docs/strategy.md); operating recipes in [skills/liquidity-repair/SKILL.md](skills/liquidity-repair/SKILL.md) |
 | One trade record and the three separate answers | [docs/trade-record.md](docs/trade-record.md). Synthetic walk-through: [docs/examples/synthetic/](docs/examples/synthetic/README.md) |
 | A single plan and the later review | [Trade plan](docs/templates/trade-plan.md), [Review](docs/templates/review.md) |
+| After a fill: append to the local ledger and refresh the public log | [Live trade log skill](skills/live-trade-log/SKILL.md); caliber and monthly rollup in [docs/live-log/README.md](docs/live-log/README.md) |
 | Pre-open check: principle-driven, must-attempt coverage audit, filtered by impact chains (including directionally positive official notices); announced but not-yet-effective items stay on the observation calendar | [skills/pre-open-overnight-risk-check/SKILL.md](skills/pre-open-overnight-risk-check/SKILL.md) |
 | First look at how one record is appended | [Synthetic walk-through 01](docs/examples/synthetic/01-complete-walkthrough.md). An example, not current advice |
 | Incremental net proceeds of holding versus selling now | [docs/hold-sell-compare.md](docs/hold-sell-compare.md). Not a second entry rule |
@@ -110,7 +112,7 @@ The checks live in the strategy, the [liquidity indicators](skills/liquidity-rep
 - 08:30 Asia/Shanghai in the example is a start target, with a wish to have a note before 09:15. It is not a promise that the note exists then. Private routines in the original environment may have started between 08:15 and 08:30 and still waited in a queue. Those routines are not defined in this repository and are not present after a clone. Nothing here guarantees an output at that clock time, or that the check runs ahead of anyone else.
 - The historical planned clock for a close check is about 15:15, and for margin balances about 09:00 Asia/Shanghai. Neither clock guarantees an output. A 09:00 reading is the previous session's financing data, so it is delayed T+1 evidence. If it is missing, the overall conclusion must include "check incomplete", list the affected judgments, and must not say that no risk is known.
 - No multiple is agreed for climax volume or a long lower shadow. Whether the prior-20-session window includes the current bar, how suspensions are counted, which adjustment basis to use, and any doji ratio remain unresolved. A judgment that depends on one of those bases must carry an overall conclusion of "check incomplete".
-- Actual fills, full costs, T+1, slippage, fees, and financing interest belong in a private review, not in this repository.
+- Private fill details, full costs, T+1, slippage, fees, and financing interest stay in a private review and the local ledger, not in this repository. The public live trade log goes only as far as direction, fill price, strategy-subaccount weight, and gross return; share counts, amounts, fee details, and any ratio that would reveal account size are still not written.
 - A multi-day to multi-week hypothesis stays separate from one intraday VWAP loss or one failed spike. That single event does not by itself retire the whole hypothesis. An exit that has already triggered still stands. A wider structure pairs with a smaller planned size, without an ad hoc lower protective reference and without averaging down. Financing balances need not reach zero. Absolute principal and the balance-to-float ratio stay separate, and that ratio is not account leverage or forced-liquidation pressure. A skill-text update does not rewrite a written plan or a check that is already running. These remain unbacktested disciplines, not a validated edge.
 - Any later discussion of effectiveness has to freeze the rules first, use only evidence that existed at the time, and test across events and names out of sample.
 
@@ -136,6 +138,8 @@ The checks live in the strategy, the [liquidity indicators](skills/liquidity-rep
 | [skills/liquidity-repair/SKILL.md](skills/liquidity-repair/SKILL.md) | Liquidity-repair recipes, indicator dictionary, coverage matrix, output template, and the Yizhongtian example |
 | [skills/pre-open-overnight-risk-check/](skills/pre-open-overnight-risk-check/SKILL.md) | Pre-open skill, sources, template, example, and synthetic cases |
 | [skills/short-term-dialogue-principles/SKILL.md](skills/short-term-dialogue-principles/SKILL.md) | Short-term dialogue principles: hypothesis before reading the tape, facts, interpretation, and decisions kept apart, graded evidence, dissent kept, review by process. Not a trading rule set |
+| [skills/live-trade-log/SKILL.md](skills/live-trade-log/SKILL.md) | Record a filled trade: ask for missing fields, append the local ledger, render the public log. Not an order program |
+| [docs/live-log/README.md](docs/live-log/README.md) | Public live trade log: caliber, per-trade fields, round trips, and monthly archive |
 
 The files under `skills/pre-open-overnight-risk-check/examples/acceptance/` and `docs/examples/synthetic/` are synthetic. They are not market data or news.
 
@@ -143,7 +147,7 @@ The files under `skills/pre-open-overnight-risk-check/examples/acceptance/` and 
 
 ## What may be published
 
-This repository is public. It may contain the discipline, blank templates, the checklist skills, examples marked synthetic, and one separately authorized single-trade record. That record may include its own share count, prices, and amounts. It does not include total capital, other holdings, or a percentage that would reveal those totals. Do not push other filled plans, reviews, live check records, account or broker identifiers, secrets, or private notification addresses.
+This repository is public. It may contain the discipline, blank templates, the checklist skills, examples marked synthetic, one separately authorized single-trade record, and per-trade entries aggregated under the [public live trade log](docs/live-log/README.md) caliber — date, code, name, direction, fill price, integer strategy-subaccount weight, gross return, and note only; no share counts, amounts, fee details, accounts, other holdings, or a ratio that would reveal account size. The separately authorized single-trade record may include its own share count, prices, and amounts. It does not include total capital, other holdings, or a percentage that would reveal those totals. Do not push other filled plans, reviews, live check records, account or broker identifiers, secrets, or private notification addresses.
 
 Private skill copies or three private routines in the original environment are not part of this repository. A clone does not include them, and they are not auto-installed into Cursor. The supported place to read the skills is `skills/` inside a complete clone.
 

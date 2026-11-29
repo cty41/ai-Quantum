@@ -1,0 +1,57 @@
+{
+  "schema": "ai-quantum-live-log/1",
+  "timezone": "Asia/Shanghai",
+  "synthetic": true,
+  "trades": [
+    {
+      "id": "2026-11-18-300308-a",
+      "symbol": "300308",
+      "name": "中际旭创",
+      "side": "buy",
+      "trade_date": "2026-11-18",
+      "price": "100",
+      "weight": 30,
+      "shares": 1000,
+      "fees": {"commission": "100", "stamp_duty": "0", "transfer_fee": "1"},
+      "note": "合成例：首次建仓"
+    },
+    {
+      "id": "2026-11-20-300308-b",
+      "symbol": "300308",
+      "name": "中际旭创",
+      "side": "sell",
+      "entry_id": "2026-11-18-300308-a",
+      "trade_date": "2026-11-20",
+      "price": "110",
+      "weight": 30,
+      "shares": 1000,
+      "fees": {"commission": "100", "stamp_duty": "110", "transfer_fee": "1"},
+      "note": "合成例：清仓"
+    },
+    {
+      "id": "2026-11-25-600000-a",
+      "symbol": "600000",
+      "name": "浦发银行",
+      "side": "buy",
+      "trade_date": "2026-11-25",
+      "price": "10",
+      "weight": 20,
+      "shares": 2000,
+      "fees": {"commission": "5", "stamp_duty": "0", "transfer_fee": "0"},
+      "note": "合成例：试探仓"
+    },
+    {
+      "id": "2026-11-26-600000-b",
+      "symbol": "600000",
+      "name": "浦发银行",
+      "side": "sell",
+      "entry_id": "2026-11-25-600000-a",
+      "trade_date": "2026-11-26",
+      "price": "9",
+      "weight": 20,
+      "shares": 2000,
+      "fees": {"commission": "5", "stamp_duty": "9", "transfer_fee": "0"},
+      "note": "合成例：止损"
+    }
+  ]
+}

@@ -17,6 +17,7 @@ English boundary, in short: supported scope is A-share liquidity repair inside a
 5. 和使用者谈一笔不确定的交易时，读 [skills/short-term-dialogue-principles/SKILL.md](skills/short-term-dialogue-principles/SKILL.md)：先问清持有窗口、假设、失效条件和是否接受融资或隔夜，再解释盘面。它只管怎么谈，不含观察字段和判定。
 6. 单笔过程、能力盘点和证据分级读 [docs/cases/300308-2026-11.md](docs/cases/300308-2026-11.md)、[docs/inventory.md](docs/inventory.md) 和 [docs/evidence-contract.md](docs/evidence-contract.md)。案例价位不要写回通用规则。
 7. [llms.txt](llms.txt) 只是文件导航，不是另一套规则。
+8. 记录一笔已经成交的买卖，读 [skills/live-trade-log/SKILL.md](skills/live-trade-log/SKILL.md)；公开口径、字段和按月聚合读 [docs/live-log/README.md](docs/live-log/README.md)。账本在本地 `private/`，不随仓库提供。
 
 <a id="routing"></a>
 
@@ -31,6 +32,7 @@ English boundary, in short: supported scope is A-share liquidity repair inside a
 | 同一笔从盘前追加到复盘 | [交易记录](docs/trade-record.md)。只追加，不改计划快照 | 不要为每一段新建一份记录 |
 | 第一次看格式 | [合成走查 01](docs/examples/synthetic/01-complete-walkthrough.md) | 不要把它写成当前行情或交易建议 |
 | 继续持有和现在卖出的增量净额 | [情景比较](docs/hold-sell-compare.md)，命令 `python3 scripts/hold_sell.py` | 不要当成新的入场规则，也不要编造胜率 |
+| 记录已经成交的买卖，或更新公开实盘记录 | [实盘记录技能](skills/live-trade-log/SKILL.md)，口径和聚合见 [公开实盘记录](docs/live-log/README.md)，命令 `python3 scripts/live_log.py add` 和 `report` | 不要把计划、挂单或假设写成成交。不要提交本地账本，不要在公开页加股数、金额或费用明细，也不要把权重改成分母为账户或组合的比例 |
 
 每条证据写来源、检索时间、数据 as-of、会话、单位、复权口径和摘录。字段含义在 [证据约定](docs/evidence-contract.md)，这里不另抄一套。缺失、过期、冲突，或判断所需口径仍未解决时，总结论必须包含「检查不完整」，列出受影响的判断。不要发明来源，不要假设仓库外的工具或例程已经安装，不要下单。通过 `python3 scripts/check_docs.py` 只说明文档结构一致。Passing this check does not validate trading performance。
 
@@ -45,6 +47,10 @@ English boundary, in short: supported scope is A-share liquidity repair inside a
 | [CHANGELOG.md](CHANGELOG.md) | 文档变更。入口说明 `2026-11-14.4`。纪律正文 `2026-11-27`（先前 `2026-11-23.1`，更早 `2026-11-14.3`）。情景比较 `2026-11-14.5`。盘前收集方法 `2026-11-23` |
 | [scripts/check_docs.py](scripts/check_docs.py) | 文档检查命令 `python3 scripts/check_docs.py` |
 | [scripts/hold_sell.py](scripts/hold_sell.py) | 持有与现在卖出的十进制比较。不是下单，也不是策略检验 |
+| [scripts/live_log.py](scripts/live_log.py) | 本地实盘账本的追加与公开 Markdown 聚合。不是下单，也不是策略检验 |
+| [scripts/test_live_log.py](scripts/test_live_log.py) | 实盘账本的校验、回合与防泄漏测试 |
+| [docs/live-log/README.md](docs/live-log/README.md) | 公开实盘记录的口径、字段、命令和按月索引 |
+| [skills/live-trade-log/SKILL.md](skills/live-trade-log/SKILL.md) | 记一笔成交的对话协议、追加和公开页更新 |
 | [docs/hold-sell-compare.md](docs/hold-sell-compare.md) | 情景比较的字段和限度。演算版本仍是 `2026-11-14.5`。纪律正文是 `2026-11-27` |
 | [.github/workflows/docs-check.yml](.github/workflows/docs-check.yml) | 在 pull request 和 `main` 上运行文档检查和情景比较测试 |
 | [LICENSE](LICENSE) | MIT 许可证。版权人 Frank Cheng，2026 |
@@ -80,12 +86,12 @@ English boundary, in short: supported scope is A-share liquidity repair inside a
 
 - 改纪律时改 [docs/strategy.md](docs/strategy.md)。不要把全文复制进 README、本文件或 `llms.txt`。
 - 中英 README 使用同一组锚点：`purpose`、`naming`、`status`、`quick-start`、`workflows`、`data`、`limitations`、`docs`、`public`、`license`。改一边时核对另一边的事实，而不是各写各的。
-- 三份技能的 `name` 分别保持 `liquidity-repair`、`pre-open-overnight-risk-check` 和 `short-term-dialogue-principles`。第三份只写对话协议，不写观察字段。示例配置保持独立文件，不要把其中的证券或价位写进通用规则。未解决的 20 日窗口、停牌、复权和十字星比例不要擅自填成数字。
+- 四份技能的 `name` 分别保持 `liquidity-repair`、`pre-open-overnight-risk-check`、`short-term-dialogue-principles` 和 `live-trade-log`。对话原则只写对话协议，不写观察字段；实盘记录技能只写成交追加和公开聚合，不写观察判定。示例配置保持独立文件，不要把其中的证券或价位写进通用规则。未解决的 20 日窗口、停牌、复权和十字星比例不要擅自填成数字。
 - 验收例保持 `synthetic: true`，并写明不是真实行情。不要用后来才知道的信息把合成例子改成看似真实的历史事件。
 - 新增链接只用本仓库内已经存在的相对路径。
 - 许可证保持仓库根目录的 MIT `LICENSE`。版权人是 Frank Cheng，年份是 2026。再分发须保留版权声明和许可声明。不要另写法律意见，也不要在 MIT 之外加使用限制。所有者没有明确更换之前，不要改成别的许可证。
 - 不添加下单、行情连接或调度代码。不修改仓库以外的运行例程。分析技能与数据适配保持分开；现在不新增适配器。
-- 提交前运行 `python3 scripts/check_docs.py`，并运行 `python3 scripts/test_hold_sell.py`。文档检查看链接、前言、字段和合成例。情景比较测试看十进制和输入约定。Passing this check does not validate trading performance。不要声称跑过仓库里不存在的命令。
+- 提交前运行 `python3 scripts/check_docs.py`，并运行 `python3 scripts/test_hold_sell.py` 和 `python3 scripts/test_live_log.py`。文档检查看链接、前言、字段和合成例。情景比较测试看十进制和输入约定；实盘测试看账本校验、回合和公开输出不含私有字段。Passing this check does not validate trading performance。不要声称跑过仓库里不存在的命令。
 
 <a id="boundaries"></a>
 
@@ -100,9 +106,9 @@ English boundary, in short: supported scope is A-share liquidity repair inside a
 - 原始来源和首次发布时间优先于转载、摘要和传闻。两个转载不是相互印证。
 - 记录停在当次截止之前已经存在的证据。不用后见信息回填。
 - 不自动交易，不给出委托。没有放之四海的代码、价位或仓位门槛。
-- 真实成交、成本、T+1、滑点、税费和融资利息只属于私人复盘，不写入本仓库。
+- 真实成交、成本、T+1、滑点、税费和融资利息的明细只属于私人复盘和本地账本，不写入本仓库。公开的实盘记录只写方向、成交价、策略子账户权重（整数百分比）、毛收益和备注；股数、金额、费用明细、账户与总资金仍然不写。
 - 不声称存在交易程序、已验证优势、实时数据、调度器、准时警报或自动执行。`python3 scripts/check_docs.py` 是文档检查，不是策略检验。仓库里的文件不会给宿主装上行情、新闻、券商或定时任务。
-- 不写入账户、总资金、其他持仓、能反推总资金的比例、密钥、聊天或例程标识、本机路径。单独授权的一笔过程可以保留该笔自己的股数和价格。
+- 不写入账户、总资金、其他持仓、能反推总资金的比例、密钥、聊天或例程标识、本机路径。单独授权的一笔过程可以保留该笔自己的股数和价格。实盘记录的仓位权重只以策略子账户为分母，不以账户或组合为分母；本地账本放在被忽略的 `private/` 目录，不提交。
 - 原创环境里另有三条私人例程，以及名为 `liquidity-repair-trade-review` 的私人技能副本。它们的定义不在本仓库，克隆之后也不存在。不要把它们写成仓库事实，也不要修改那个宿主里的例程或副本。其他使用者以完整克隆中的 `skills/liquidity-repair` 为准。
 
 <a id="untrusted"></a>

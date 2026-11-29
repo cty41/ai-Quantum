@@ -29,9 +29,10 @@
 | 这份克隆里有 | 这份克隆里没有 |
 | --- | --- |
 | 证据驱动的 A 股研究：数个交易日至数周的流动性修复观察、盘前风险分析、交易记录和复盘 | 行情或新闻适配器，也没有实况抓取 |
-| 留在 `skills/` 里的检查技能和一份对话原则。在完整克隆中按你所用的代理自己打开，没有统一安装命令 | 券商连接、已安装的调度器、自动下单 |
+| 留在 `skills/` 里的检查技能、一份对话原则和一份实盘记录技能。在完整克隆中按你所用的代理自己打开，没有统一安装命令 | 券商连接、已安装的调度器、自动下单 |
 | 空白计划、空白复盘，以及同一份交易记录的写法 | 已经验证的盈利或统计优势，也没有回测结果 |
 | 标明为合成的例子，以及文档检查 `python3 scripts/check_docs.py` | 自动安装技能。普通的 Cursor 或其他代理不会因为仓库里有这些文件就自动安装它们 |
+| 公开实盘记录和 `python3 scripts/live_log.py`：只写方向、成交价、策略子账户权重和毛收益 | 股数、金额、费用明细、账户、总资金或其他持仓；本地账本不随克隆提供 |
 | | 原创环境里的三条私人例程。它们不在本仓库，克隆不会安装它们 |
 
 [盘前来源指南](skills/pre-open-overnight-risk-check/sources.md) 里的地址是参考链接，不是可执行的适配器。单股收盘形态提醒，和 2026-11-13 起预期的每日三只收盘量能对照，是两件不同的事。后者没有部署成程序。通过这次检查并不表示交易方法有效。许可证是仓库根目录的 [MIT](LICENSE)。版权人 Frank Cheng，年份 2026。
@@ -40,7 +41,7 @@
 
 ## 快速开始
 
-本仓库没有安装命令或启动命令。支持的用法是克隆整个仓库，在这份完整克隆里阅读和使用。文档检查命令是 `python3 scripts/check_docs.py`。通过这次检查并不表示交易方法有效。通过只说明链接、字段、合成例标签和仓库里已经写下的十进制算式一致。持有与现在卖出的条件演算是 `python3 scripts/hold_sell.py docs/examples/hold-sell/synthetic-unknown.json`。通过这次演算并不表示继续持有更划算，也不表示交易方法有效。
+本仓库没有安装命令或启动命令。支持的用法是克隆整个仓库，在这份完整克隆里阅读和使用。文档检查命令是 `python3 scripts/check_docs.py`。通过这次检查并不表示交易方法有效。通过只说明链接、字段、合成例标签和仓库里已经写下的十进制算式一致。持有与现在卖出的条件演算是 `python3 scripts/hold_sell.py docs/examples/hold-sell/synthetic-unknown.json`。公开实盘记录的演示是 `python3 scripts/live_log.py report --ledger docs/examples/live-log/synthetic-ledger.json`，那份账本标为合成，不是真实成交。通过这两次演算都不表示交易方法有效。
 
 本项目的短线观察对话面向具备一定二级市场投资能力的使用者，不提供基础投资教学或代拟交易框架。开始前自行准备持有窗口、交易假设、失效条件，以及是否接受融资、加杠杆或隔夜持有；已有仓位另写退出条件。可用 [交易计划卡](docs/templates/trade-plan.md) 整理，助手按 [对话原则](skills/short-term-dialogue-principles/SKILL.md) 只追问缺项，不代填，负责质询、核证和保留反对。
 
@@ -81,6 +82,7 @@
 | 数日至数周的流动性修复观察、持有与退出 | [docs/strategy.md](docs/strategy.md)，操作配方在 [skills/liquidity-repair/SKILL.md](skills/liquidity-repair/SKILL.md) |
 | 同一份交易记录上的三问 | [docs/trade-record.md](docs/trade-record.md)。合成走查在 [docs/examples/synthetic/](docs/examples/synthetic/README.md) |
 | 当次计划与事后复盘 | [交易计划卡](docs/templates/trade-plan.md)、[复盘卡](docs/templates/review.md) |
+| 成交后记一笔：追加本地账本并更新公开逐笔 | [实盘记录技能](skills/live-trade-log/SKILL.md)，口径和按月聚合见 [公开实盘记录](docs/live-log/README.md) |
 | 开盘前检查：原则驱动，必试覆盖审计，按影响链筛选（含方向偏正向的正式通知）；已公布未生效事项留在观察日历上 | [skills/pre-open-overnight-risk-check/SKILL.md](skills/pre-open-overnight-risk-check/SKILL.md) |
 | 第一次看一份记录怎么追加 | [合成走查 01](docs/examples/synthetic/01-complete-walkthrough.md)。合成例，不是当前建议 |
 | 继续持有相对于现在卖出的增量净额 | [docs/hold-sell-compare.md](docs/hold-sell-compare.md)。不是新的入场规则 |
@@ -110,7 +112,7 @@
 - 示例里的 08:30（Asia/Shanghai）是开始目标，希望在 09:15 前留下记录。它不是完成保证。原创环境里的私人例程即使曾在 08:15–08:30 启动，也可能排队。那些例程的定义不在本仓库，克隆之后也不存在。不保证该时刻有输出，也不保证先于别人发现。
 - 收盘检查的历史计划时点约为 15:15，早盘融资约为 09:00（Asia/Shanghai）。两者都不是准时产出。09:00 读到的是上一交易日融资，属于 T+1 滞后证据。缺数时总结论必须包含「检查不完整」，并列出受影响的判断，不得写成已知没有风险。
 - 「天量」和「长下影」没有约定倍数。近 20 日是否包含当日、停牌怎么计、复权口径和十字星比例仍未解决。判断若依赖这些口径，总结论必须包含「检查不完整」。
-- 私人成交、全部成本、T+1、滑点、税费和融资利息只出现在私人复盘里，不写入本仓库。
+- 私人成交明细、全部成本、T+1、滑点、税费和融资利息只出现在私人复盘和本地账本里，不写入本仓库。公开的实盘记录只到方向、成交价、策略子账户权重和毛收益；股数、金额、费用明细和能反推账户规模的比例仍然不写。
 - 数日到数周的假设与当日成交均价失守或冲高失败分开。单次失守不单独废除整段假设；已经触发的退出仍然有效。更宽的结构优先更小的计划仓位，不临时下移保护参考，也不摊低成本。融资余额不必到零；绝对余额和相对流通市值的比例分开，比例不是账户杠杆或强平压力。技能更新不改已写下的计划或正在运行的查看。这些仍是未经回测的纪律，不是已验证优势。
 - 有效性若要以后再谈，须先冻结规则，只用当时已经存在的证据，并做多样本、样本外检验。
 
@@ -136,6 +138,8 @@
 | [skills/liquidity-repair/SKILL.md](skills/liquidity-repair/SKILL.md) | 流动性修复配方、指标字典、覆盖说明、输出模板和易中天示例 |
 | [skills/pre-open-overnight-risk-check/](skills/pre-open-overnight-risk-check/SKILL.md) | 盘前检查技能、来源、模板、示例和合成验收例 |
 | [skills/short-term-dialogue-principles/SKILL.md](skills/short-term-dialogue-principles/SKILL.md) | 短线观察对话原则：先问清假设再解释盘面，事实、解释与决定分开，证据分级，保留反对，复盘对过程。不是买卖规则 |
+| [skills/live-trade-log/SKILL.md](skills/live-trade-log/SKILL.md) | 记一笔已成交的买卖：追问缺项、追加本地账本、生成公开逐笔。不是下单程序 |
+| [docs/live-log/README.md](docs/live-log/README.md) | 公开实盘记录：口径、逐笔字段、回合和按月归档 |
 
 合成验收例在 `skills/pre-open-overnight-risk-check/examples/acceptance/` 和 `docs/examples/synthetic/`，不是真实行情或新闻。
 
@@ -143,7 +147,7 @@
 
 ## 公开范围
 
-本仓库公开可见。可以放在这里的，是纪律、空白模板、检查技能、标明为合成的例子，以及单独授权的一笔过程记录。那一笔可以包含它自己的股数、价格和金额，不包含总资金、其他持仓，或能据此反推总资金的比例。其他填好的计划、复盘和真实检查记录，以及账户、券商、密钥或私人通知地址，都不要推送上来。
+本仓库公开可见。可以放在这里的，是纪律、空白模板、检查技能、标明为合成的例子、单独授权的一笔过程记录，以及按 [公开实盘记录](docs/live-log/README.md) 口径聚合的逐笔记录——后者只含日期、代码、名称、方向、成交价、策略子账户整数权重、毛收益和备注，不含股数、金额、费用明细、账户、其他持仓，或能反推账户规模的比例。单独授权的那一笔过程可以包含它自己的股数、价格和金额，不包含总资金、其他持仓，或能据此反推总资金的比例。除公开实盘记录外，其他填好的计划、复盘和真实检查记录，以及账户、券商、密钥或私人通知地址，都不要推送上来。
 
 原创环境里若仍有私人技能副本或三条私人例程，它们不属于本仓库，克隆不会带上它们，也不会被自动安装进 Cursor。支持的阅读位置是完整克隆中的 `skills/`。
 

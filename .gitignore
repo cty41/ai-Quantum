@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+
+# 私人账本留在工作树，不提交
+private/
