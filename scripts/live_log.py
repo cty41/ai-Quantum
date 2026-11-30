@@ -170,12 +170,23 @@ def normalize_trade(raw, index: int) -> dict:
     trade["shares"] = None if shares is None else integral(shares, f"{prefix}.shares", 1)
     trade["fees"] = parse_fees(raw.get("fees"), f"{prefix}.fees")
     entry_id = raw.get("entry_id")
+    entry_ids = raw.get("entry_ids")
     if trade["side"] == "buy":
-        if entry_id is not None:
+        if entry_id is not None or entry_ids is not None:
             raise InputError([f"{prefix}.entry_id 只能出现在卖出"])
-        trade["entry_id"] = None
+        trade["entry_ids"] = []
     else:
-        trade["entry_id"] = require_text(entry_id, f"{prefix}.entry_id")
+        if entry_id is not None and entry_ids is not None:
+            raise InputError([f"{prefix} 只能给 entry_id 或 entry_ids 其中一个"])
+        if entry_ids is not None:
+            if not isinstance(entry_ids, list) or not entry_ids:
+                raise InputError([f"{prefix}.entry_ids 必须是非空数组"])
+            resolved = [require_text(item, f"{prefix}.entry_ids") for item in entry_ids]
+        else:
+            resolved = [require_text(entry_id, f"{prefix}.entry_id")]
+        if len(set(resolved)) != len(resolved):
+            raise InputError([f"{prefix} 的 entry_ids 有重复"])
+        trade["entry_ids"] = resolved
     note = raw.get("note", "")
     if note is None:
         note = ""
@@ -217,28 +228,68 @@ def validate_document(document) -> dict:
     for trade in trades:
         if trade["side"] != "sell":
             continue
-        entry = ids.get(trade["entry_id"])
-        if entry is None:
-            errors.append(f"{trade['id']} 的 entry_id 不存在：{trade['entry_id']}")
-            continue
-        if entry["side"] != "buy":
-            errors.append(f"{trade['id']} 的 entry_id 必须指向买入：{trade['entry_id']}")
-            continue
-        if entry["symbol"] != trade["symbol"]:
-            errors.append(f"{trade['id']} 与 {entry['id']} 的代码不一致")
-        buy_day = parse_date(entry["trade_date"], f"{entry['id']}.trade_date")
         sell_day = parse_date(trade["trade_date"], f"{trade['id']}.trade_date")
-        if sell_day <= buy_day:
-            errors.append(f"{trade['id']} 卖出日不晚于买入日，违反 T+1：{trade['trade_date']} <= {entry['trade_date']}")
-    for entry in trades:
-        if entry["side"] != "buy" or entry["shares"] is None:
+        for entry_id in trade["entry_ids"]:
+            entry = ids.get(entry_id)
+            if entry is None:
+                errors.append(f"{trade['id']} 的 entry_id 不存在：{entry_id}")
+                continue
+            if entry["side"] != "buy":
+                errors.append(f"{trade['id']} 的 entry_id 必须指向买入：{entry_id}")
+                continue
+            if entry["symbol"] != trade["symbol"]:
+                errors.append(f"{trade['id']} 与 {entry['id']} 的代码不一致")
+            buy_day = parse_date(entry["trade_date"], f"{entry['id']}.trade_date")
+            if sell_day <= buy_day:
+                errors.append(f"{trade['id']} 卖出日不晚于买入日，违反 T+1：{trade['trade_date']} <= {entry['trade_date']}")
+
+    # A sell may cover several buys, so the oversell check runs per connected
+    # group of buys rather than per buy.
+    parent = {trade["id"]: trade["id"] for trade in trades if trade["side"] == "buy"}
+
+    def find(node: str) -> str:
+        while parent[node] != node:
+            parent[node] = parent[parent[node]]
+            node = parent[node]
+        return node
+
+    def union(left: str, right: str) -> None:
+        left_root, right_root = find(left), find(right)
+        if left_root != right_root:
+            parent[right_root] = left_root
+
+    for trade in trades:
+        if trade["side"] != "sell":
             continue
-        sold = 0
-        for trade in trades:
-            if trade["side"] == "sell" and trade["entry_id"] == entry["id"] and trade["shares"] is not None:
-                sold += trade["shares"]
-        if sold > entry["shares"]:
-            errors.append(f"{entry['id']} 卖出合计超过买入股数")
+        refs = [entry_id for entry_id in trade["entry_ids"] if entry_id in parent]
+        for other in refs[1:]:
+            union(refs[0], other)
+
+    group_shares: dict[str, int | None] = {}
+    for trade in trades:
+        if trade["side"] != "buy":
+            continue
+        root = find(trade["id"])
+        if root not in group_shares:
+            group_shares[root] = trade["shares"]
+        elif group_shares[root] is None or trade["shares"] is None:
+            group_shares[root] = None
+        else:
+            group_shares[root] = group_shares[root] + trade["shares"]
+
+    group_sold: dict[str, int] = {}
+    for trade in trades:
+        if trade["side"] != "sell" or trade["shares"] is None:
+            continue
+        roots = {find(entry_id) for entry_id in trade["entry_ids"] if entry_id in parent}
+        for root in roots:
+            group_sold[root] = group_sold.get(root, 0) + trade["shares"]
+
+    for root, shares in group_shares.items():
+        if shares is None:
+            continue
+        if group_sold.get(root, 0) > shares:
+            errors.append(f"{root} 卖出合计超过买入股数")
     if errors:
         raise InputError(errors)
     return {
@@ -254,53 +305,90 @@ def load_ledger(text: str) -> dict:
 
 
 def build_round_trips(trades: list[dict]) -> tuple[list[dict], list[dict], int]:
-    """Return (closed round trips, open buys, incomplete open count)."""
-    sells_by_entry: dict[str, list[dict]] = {}
+    """Return (closed round trips, open buys, incomplete open count).
+
+    A sell may reference several buys; a round is a connected group of buys
+    joined by shared sells.
+    """
+    buys = [trade for trade in trades if trade["side"] == "buy"]
+    parent = {buy["id"]: buy["id"] for buy in buys}
+
+    def find(node: str) -> str:
+        while parent[node] != node:
+            parent[node] = parent[parent[node]]
+            node = parent[node]
+        return node
+
+    def union(left: str, right: str) -> None:
+        left_root, right_root = find(left), find(right)
+        if left_root != right_root:
+            parent[right_root] = left_root
+
     for trade in trades:
-        if trade["side"] == "sell":
-            sells_by_entry.setdefault(trade["entry_id"], []).append(trade)
+        if trade["side"] != "sell":
+            continue
+        refs = [entry_id for entry_id in trade["entry_ids"] if entry_id in parent]
+        for other in refs[1:]:
+            union(refs[0], other)
+
+    members: dict[str, list[dict]] = {}
+    for buy in buys:
+        members.setdefault(find(buy["id"]), []).append(buy)
+    sells_by_root: dict[str, list[dict]] = {}
+    for trade in trades:
+        if trade["side"] != "sell":
+            continue
+        refs = [entry_id for entry_id in trade["entry_ids"] if entry_id in parent]
+        if not refs:
+            continue
+        sells_by_root.setdefault(find(refs[0]), []).append(trade)
+
     closed: list[dict] = []
     open_buys: list[dict] = []
     incomplete_open = 0
-    for buy in trades:
-        if buy["side"] != "buy":
-            continue
-        sells = sorted(sells_by_entry.get(buy["id"], []), key=lambda item: (item["trade_date"], item["id"]))
-        known = buy["shares"] is not None and all(sell["shares"] is not None for sell in sells)
+    for root, group in members.items():
+        sells = sorted(sells_by_root.get(root, []), key=lambda item: (item["trade_date"], item["id"]))
+        known = all(buy["shares"] is not None for buy in group) and all(
+            sell["shares"] is not None for sell in sells
+        )
         if not known:
-            open_buys.append(buy)
+            open_buys.extend(group)
             incomplete_open += 1
             continue
+        bought = sum(buy["shares"] for buy in group)
         sold = sum(sell["shares"] for sell in sells)
-        if sold != buy["shares"]:
-            open_buys.append(buy)
+        if sold != bought:
+            open_buys.extend(group)
             continue
-        buy_cost = buy["price"] * Decimal(buy["shares"])
-        buy_fees = sum((buy["fees"][key] or Decimal(0)) for key in FEE_KEYS)
+        buy_cost = sum(buy["price"] * Decimal(buy["shares"]) for buy in group)
+        buy_fees = sum(
+            (buy["fees"][key] or Decimal(0)) for buy in group for key in FEE_KEYS
+        )
         sell_cash = sum(sell["price"] * Decimal(sell["shares"]) for sell in sells)
-        sell_fees_full = all(
+        fees_full = all(
             sell["fees"][key] is not None for sell in sells for key in FEE_KEYS
-        ) and all(buy["fees"][key] is not None for key in FEE_KEYS)
+        ) and all(buy["fees"][key] is not None for buy in group for key in FEE_KEYS)
         sell_fees = sum(
             (sell["fees"][key] or Decimal(0)) for sell in sells for key in FEE_KEYS
         )
-        weighted_exit = sell_cash / Decimal(buy["shares"])
-        gross = (weighted_exit - buy["price"]) / buy["price"]
+        weighted_exit = sell_cash / Decimal(bought)
+        gross = (sell_cash - buy_cost) / buy_cost
         net = None
-        if sell_fees_full:
+        if fees_full:
             net = (sell_cash - sell_fees - buy_cost - buy_fees) / (buy_cost + buy_fees)
+        first_buy = min(group, key=lambda item: (item["trade_date"], item["id"]))
         last_sell = sells[-1]["trade_date"]
-        holding = (parse_date(last_sell, "sell_date") - parse_date(buy["trade_date"], "buy_date")).days
+        holding = (parse_date(last_sell, "sell_date") - parse_date(first_buy["trade_date"], "buy_date")).days
         closed.append(
             {
-                "symbol": buy["symbol"],
-                "name": buy["name"],
-                "buy_date": buy["trade_date"],
+                "symbol": first_buy["symbol"],
+                "name": first_buy["name"],
+                "buy_date": first_buy["trade_date"],
                 "sell_date": last_sell,
                 "holding_days": holding,
                 "gross": gross,
                 "net": net,
-                "fees_complete": sell_fees_full,
+                "fees_complete": fees_full,
                 "weighted_exit": weighted_exit,
             }
         )
@@ -521,8 +609,11 @@ def serialize_ledger(ledger: dict) -> str:
         }
         if trade["shares"] is not None:
             row["shares"] = trade["shares"]
-        if trade["entry_id"] is not None:
-            row["entry_id"] = trade["entry_id"]
+        if trade["entry_ids"]:
+            if len(trade["entry_ids"]) == 1:
+                row["entry_id"] = trade["entry_ids"][0]
+            else:
+                row["entry_ids"] = list(trade["entry_ids"])
         if any(value is not None for value in trade["fees"].values()):
             row["fees"] = {key: None if value is None else decimal_out(value) for key, value in trade["fees"].items()}
         if trade["note"]:
@@ -566,8 +657,11 @@ def trade_from_args(args) -> dict:
     }
     if args.shares is not None:
         raw["shares"] = args.shares
-    if args.entry is not None:
-        raw["entry_id"] = args.entry
+    if args.entry:
+        if len(args.entry) == 1:
+            raw["entry_id"] = args.entry[0]
+        else:
+            raw["entry_ids"] = list(args.entry)
     fees = {}
     if args.commission is not None:
         fees["commission"] = args.commission
@@ -660,7 +754,7 @@ def build_parser() -> argparse.ArgumentParser:
     add.add_argument("--commission", help="佣金，仅存本地账本")
     add.add_argument("--stamp-duty", dest="stamp_duty", help="印花税，仅存本地账本")
     add.add_argument("--transfer-fee", dest="transfer_fee", help="过户费，仅存本地账本")
-    add.add_argument("--entry", help="卖出对应的买入编号")
+    add.add_argument("--entry", action="append", help="卖出对应的买入编号，可重复给多笔")
     add.add_argument("--note", help="公开备注，不含股数、金额和费用明细")
     add.add_argument("--dry-run", action="store_true", help="只校验并预览，不写入")
     add.set_defaults(func=command_add)

@@ -325,5 +325,144 @@ class AddCommandTests(unittest.TestCase):
         self.assertTrue(json.loads(result.stdout)["ok"])
 
 
+class MultiBuySellTests(unittest.TestCase):
+    def test_sell_covering_two_buys_closes_on_combined_cost(self) -> None:
+        document = validated(
+            [
+                trade(id="b1", trade_date="2026-11-18", price="10", shares=100),
+                trade(id="b2", trade_date="2026-11-19", price="20", shares=100),
+                trade(
+                    id="s", side="sell", entry_ids=["b1", "b2"], trade_date="2026-11-20",
+                    price="18", shares=200,
+                ),
+            ]
+        )
+        closed, open_buys, incomplete = live_log.build_round_trips(document["trades"])
+        self.assertEqual(len(closed), 1)
+        self.assertEqual(closed[0]["weighted_exit"], Decimal("18"))
+        self.assertEqual(live_log.percent_1(closed[0]["gross"]), "20.0")
+        self.assertEqual(closed[0]["buy_date"], "2026-11-18")
+        self.assertEqual(closed[0]["holding_days"], 2)
+        self.assertEqual(open_buys, [])
+        self.assertEqual(incomplete, 0)
+        text = live_log.render_markdown(document["trades"], None)
+        self.assertIn("| 300308 合成标的 | 2026-11-18 | 2026-11-20 | 2 | +20.0% |", text)
+
+    def test_partial_group_exit_reports_every_buy_open(self) -> None:
+        document = validated(
+            [
+                trade(id="b1", trade_date="2026-11-18", price="10", shares=100),
+                trade(id="b2", trade_date="2026-11-19", price="20", shares=100),
+                trade(
+                    id="s", side="sell", entry_ids=["b1", "b2"], trade_date="2026-11-20",
+                    price="18", shares=150,
+                ),
+            ]
+        )
+        closed, open_buys, _ = live_log.build_round_trips(document["trades"])
+        self.assertEqual(closed, [])
+        self.assertEqual(len(open_buys), 2)
+
+    def test_group_oversell_rejected(self) -> None:
+        with self.assertRaises(live_log.InputError) as caught:
+            validated(
+                [
+                    trade(id="b1", trade_date="2026-11-18", price="10", shares=100),
+                    trade(id="b2", trade_date="2026-11-19", price="20", shares=100),
+                    trade(
+                        id="s", side="sell", entry_ids=["b1", "b2"], trade_date="2026-11-20",
+                        shares=201,
+                    ),
+                ]
+            )
+        self.assertIn("超过", str(caught.exception))
+
+    def test_group_symbol_mismatch_rejected(self) -> None:
+        with self.assertRaises(live_log.InputError) as caught:
+            validated(
+                [
+                    trade(id="b1", trade_date="2026-11-18", price="10"),
+                    trade(id="b2", trade_date="2026-11-19", price="20", symbol="600000"),
+                    trade(
+                        id="s", side="sell", entry_ids=["b1", "b2"], trade_date="2026-11-20",
+                        shares=200,
+                    ),
+                ]
+            )
+        self.assertIn("不一致", str(caught.exception))
+
+    def test_group_t_plus_one_checked_per_buy(self) -> None:
+        with self.assertRaises(live_log.InputError) as caught:
+            validated(
+                [
+                    trade(id="b1", trade_date="2026-11-18"),
+                    trade(id="b2", trade_date="2026-11-20"),
+                    trade(
+                        id="s", side="sell", entry_ids=["b1", "b2"], trade_date="2026-11-20",
+                        shares=200,
+                    ),
+                ]
+            )
+        self.assertIn("T+1", str(caught.exception))
+
+    def test_both_entry_fields_rejected(self) -> None:
+        with self.assertRaises(live_log.InputError):
+            validated(
+                [
+                    trade(id="b1"),
+                    trade(
+                        id="s", side="sell", entry_id="b1", entry_ids=["b1"],
+                        trade_date="2026-11-19", shares=100,
+                    ),
+                ]
+            )
+
+
+class MultiEntryCliTests(unittest.TestCase):
+    def add(self, path: Path, *args: str) -> subprocess.CompletedProcess[str]:
+        return run_cli("add", "--ledger", str(path), *args)
+
+    def buy(self, path: Path, trade_id: str, day: str, price: str) -> None:
+        result = self.add(
+            path, "--id", trade_id, "--symbol", "300308", "--name", "合成标的",
+            "--side", "buy", "--date", day, "--price", price, "--weight", "20",
+            "--shares", "100",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_repeated_entry_writes_entry_ids(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "live-log.json"
+            self.buy(path, "b1", "2026-11-18", "10")
+            self.buy(path, "b2", "2026-11-19", "20")
+            result = self.add(
+                path, "--id", "s1", "--symbol", "300308", "--name", "合成标的",
+                "--side", "sell", "--date", "2026-11-20", "--price", "18",
+                "--weight", "20", "--shares", "200", "--entry", "b1", "--entry", "b2",
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            document = json.loads(path.read_text(encoding="utf-8"))
+            sell = document["trades"][-1]
+            self.assertEqual(sell["entry_ids"], ["b1", "b2"])
+            self.assertNotIn("entry_id", sell)
+            report = run_cli("report", "--ledger", str(path), "--check")
+            self.assertEqual(report.returncode, 0, report.stdout)
+
+    def test_single_entry_still_writes_entry_id(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "live-log.json"
+            self.buy(path, "b1", "2026-11-18", "10")
+            result = self.add(
+                path, "--id", "s1", "--symbol", "300308", "--name", "合成标的",
+                "--side", "sell", "--date", "2026-11-19", "--price", "12",
+                "--weight", "20", "--shares", "100", "--entry", "b1",
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            document = json.loads(path.read_text(encoding="utf-8"))
+            sell = document["trades"][-1]
+            self.assertEqual(sell["entry_id"], "b1")
+            self.assertNotIn("entry_ids", sell)
+
+
 if __name__ == "__main__":
     unittest.main()
