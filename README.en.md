@@ -142,12 +142,15 @@ The checks live in the strategy, the [liquidity indicators](skills/liquidity-rep
 | [skills/short-term-dialogue-principles/SKILL.md](skills/short-term-dialogue-principles/SKILL.md) | Short-term dialogue principles: hypothesis before reading the tape, facts, interpretation, and decisions kept apart, graded evidence, dissent kept, review by process. Not a trading rule set |
 | [skills/live-trade-log/SKILL.md](skills/live-trade-log/SKILL.md) | Record a filled trade: ask for missing fields, append the local ledger, render the public log. Not an order program |
 | [docs/live-log/README.md](docs/live-log/README.md) | Public live trade log: caliber, per-trade fields, round trips, and monthly archive |
+| [2026-12](docs/long-term-log/2026-12.md) | Separately authorized medium- and long-term fills, excluded from short-term strategy statistics. |
 
 The files under `skills/pre-open-overnight-risk-check/examples/acceptance/` and `docs/examples/synthetic/` are synthetic. They are not market data or news.
 
 <a id="public"></a>
 
 ## What may be published
+
+Positions and fills supplied by the user for this project may be published with dates, securities, sides, prices, share counts and amounts. The monthly medium- and long-term log distinguishes quantities traded from holdings at a point in time. The short-term strategy report retains its own aggregation rules. Account identifiers, credentials, original account screenshots and the complete local ledger stay private.
 
 This repository is public. It may contain the discipline, blank templates, the checklist skills, examples marked synthetic, one separately authorized single-trade record, and per-trade entries aggregated under the [public live trade log](docs/live-log/README.md) caliber — date, code, name, direction, fill price, integer strategy-subaccount weight, gross return, and note only; no share counts, amounts, fee details, accounts, other holdings, or a ratio that would reveal account size. The separately authorized single-trade record may include its own share count, prices, and amounts. It does not include total capital, other holdings, or a percentage that would reveal those totals. Do not push other filled plans, reviews, live check records, account or broker identifiers, secrets, or private notification addresses.
 
