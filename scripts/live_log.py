@@ -165,14 +165,38 @@ def normalize_trade(raw, index: int) -> dict:
     trade["price"] = as_decimal(raw.get("price"), f"{prefix}.price")
     if trade["price"] <= 0:
         raise InputError([f"{prefix}.price 必须大于 0"])
-    trade["weight"] = integral(raw.get("weight"), f"{prefix}.weight", 1, 100)
+    strategy = raw.get("strategy", "short")
+    if strategy not in ("short", "long", "pending"):
+        raise InputError(["未知策略"])
+    trade["strategy"] = strategy
+    trade["grain"] = raw.get("grain", "fill")
+    if trade["grain"] not in ("fill", "summary"):
+        raise InputError(["未知成交粒度"])
+    trade["publish_size"] = raw.get("publish_size", False)
+    if not isinstance(trade["publish_size"], bool):
+        raise InputError(["publish_size 必须为布尔值"])
+    trade["amount"] = None if raw.get("amount") is None else as_decimal(raw["amount"], "amount")
+    if trade["amount"] is not None and trade["amount"] <= 0:
+        raise InputError(["成交额必须大于零"])
+    weight = raw.get("weight")
+    trade["weight"] = None if weight is None else integral(weight, f"{prefix}.weight", 1, 100)
+    allocation = raw.get("allocation", {})
+    if not isinstance(allocation, dict):
+        raise InputError(["配对必须给出买入编号与数量"])
+    trade["allocation"] = {k: integral(v, "配对股数", 1) for k, v in allocation.items()}
+    trade["review"] = raw.get("review", False)
+    if not isinstance(trade["review"], bool):
+        raise InputError(["review 必须为布尔值"])
+    trade["replaces"] = raw.get("replaces")
+    if trade["replaces"] is not None and not ID_RE.fullmatch(require_text(trade["replaces"], "replaces")):
+        raise InputError(["来源编号无效"])
     shares = raw.get("shares")
     trade["shares"] = None if shares is None else integral(shares, f"{prefix}.shares", 1)
     trade["fees"] = parse_fees(raw.get("fees"), f"{prefix}.fees")
     entry_id = raw.get("entry_id")
     entry_ids = raw.get("entry_ids")
     if trade["side"] == "buy":
-        if entry_id is not None or entry_ids is not None:
+        if entry_id is not None or entry_ids is not None or allocation:
             raise InputError([f"{prefix}.entry_id 只能出现在卖出"])
         trade["entry_ids"] = []
     else:
@@ -183,7 +207,11 @@ def normalize_trade(raw, index: int) -> dict:
                 raise InputError([f"{prefix}.entry_ids 必须是非空数组"])
             resolved = [require_text(item, f"{prefix}.entry_ids") for item in entry_ids]
         else:
-            resolved = [require_text(entry_id, f"{prefix}.entry_id")]
+            resolved = [require_text(entry_id, f"{prefix}.entry_id")] if entry_id is not None else []
+        if allocation:
+            if resolved or sum(trade["allocation"].values()) != trade["shares"]:
+                raise InputError(["按买入分配的数量必须等于卖出股数，且不能同时指定 entry"])
+            resolved = list(allocation)
         if len(set(resolved)) != len(resolved):
             raise InputError([f"{prefix} 的 entry_ids 有重复"])
         trade["entry_ids"] = resolved
@@ -243,6 +271,9 @@ def validate_document(document) -> dict:
             if sell_day <= buy_day:
                 errors.append(f"{trade['id']} 卖出日不晚于买入日，违反 T+1：{trade['trade_date']} <= {entry['trade_date']}")
 
+    archived_ids = {row["id"] for row in document.get("replaced_summaries", [])}
+    if archived_ids.intersection(ids):
+        errors.append("汇总编号已被替换，不能再次使用")
     # A sell may cover several buys, so the oversell check runs per connected
     # group of buys rather than per buy.
     parent = {trade["id"]: trade["id"] for trade in trades if trade["side"] == "buy"}
@@ -290,6 +321,38 @@ def validate_document(document) -> dict:
             continue
         if group_sold.get(root, 0) > shares:
             errors.append(f"{root} 卖出合计超过买入股数")
+    used = {}
+    legacy_pooled = set()
+    for trade in trades:
+        refs = trade["entry_ids"]
+        if not refs:
+            continue
+        if trade["allocation"]:
+            parts = trade["allocation"]
+        elif len(refs) == 1 and trade["shares"] is not None:
+            parts = {refs[0]: trade["shares"]}
+        else:
+            legacy_pooled.update(refs)
+            parts = {}
+        for ref, quantity in parts.items():
+            used[ref] = used.get(ref, 0) + quantity
+        if not trade["allocation"] and any(ids.get(ref, {}).get("strategy") != trade["strategy"] for ref in refs):
+            errors.append("跨策略配对必须指定每笔数量")
+    for ref, quantity in used.items():
+        bought = ids.get(ref, {}).get("shares")
+        if bought is not None and quantity > bought:
+            errors.append(f"{ref} 配对超过剩余股数")
+    for trade in trades:
+        if trade["allocation"] and trade["strategy"] != "pending" and any(
+            ids.get(ref, {}).get("strategy") != trade["strategy"] for ref in trade["allocation"]
+        ):
+            errors.append("卖出的策略标签与分配不符，跨策略拆分须使用待分类标签")
+        if any(ids.get(ref, {}).get("shares") is None for ref in trade["allocation"]):
+            errors.append("配对前请补齐对应买入股数")
+        if trade["allocation"] and legacy_pooled.intersection(trade["allocation"]):
+            errors.append("请先明确旧合并卖出的逐笔数量")
+        if any(ids.get(ref, {}).get("strategy") == "pending" for ref in trade["entry_ids"]):
+            errors.append("请先分类对应买入")
     if errors:
         raise InputError(errors)
     return {
@@ -297,6 +360,7 @@ def validate_document(document) -> dict:
         "timezone": timezone,
         "synthetic": synthetic,
         "trades": trades,
+        "replaced_summaries": document.get("replaced_summaries", []),
     }
 
 
@@ -609,7 +673,14 @@ def serialize_ledger(ledger: dict) -> str:
         }
         if trade["shares"] is not None:
             row["shares"] = trade["shares"]
-        if trade["entry_ids"]:
+        for key in ("strategy", "grain", "publish_size", "replaces", "review"):
+            if trade[key] is not None:
+                row[key] = trade[key]
+        if trade["amount"] is not None:
+            row["amount"] = str(trade["amount"])
+        if trade["allocation"]:
+            row["allocation"] = trade["allocation"]
+        elif trade["entry_ids"]:
             if len(trade["entry_ids"]) == 1:
                 row["entry_id"] = trade["entry_ids"][0]
             else:
@@ -625,7 +696,9 @@ def serialize_ledger(ledger: dict) -> str:
         "synthetic": ledger["synthetic"],
         "trades": trades,
     }
-    return json.dumps(document, ensure_ascii=False, indent=2) + "\n"
+    if ledger.get("replaced_summaries"):
+        document["replaced_summaries"] = ledger["replaced_summaries"]
+    return json.dumps(document, ensure_ascii=False, indent=2, default=decimal_out) + "\n"
 
 
 def write_ledger(path: Path, ledger: dict) -> None:
@@ -654,6 +727,10 @@ def trade_from_args(args) -> dict:
         "trade_date": args.date,
         "price": args.price,
         "weight": args.weight,
+        "strategy": args.strategy or ("short" if args.weight is not None else "pending"),
+        "publish_size": args.publish_size,
+        "grain": args.grain,
+        "amount": args.amount,
     }
     if args.shares is not None:
         raw["shares"] = args.shares
@@ -688,7 +765,16 @@ def command_add(args) -> int:
             document.setdefault("trades", [])
         else:
             document = new_ledger()
-        document["trades"].append(trade_from_args(args))
+        if any(t["id"] == args.id for t in document.get("replaced_summaries", [])):
+            raise InputError(["该编号汇总已替换，拒绝重复导入"])
+        candidate = trade_from_args(args)
+        key = ("trade_date", "symbol", "side")
+        for prior in document["trades"]:
+            if all(prior[k] == candidate[k] for k in key) and (
+                prior.get("grain") == "summary" or candidate["grain"] == "summary"
+            ):
+                raise InputError(["该日该证券同方向已有记录，请核对汇总或用 replace 导入明细"])
+        document["trades"].append(candidate)
         ledger = validate_document(document)
         trade = ledger["trades"][-1]
         name = trade["name"].replace("|", "\\|")
@@ -701,7 +787,7 @@ def command_add(args) -> int:
         else:
             write_ledger(path, ledger)
             print(f"已写入 {path}：{trade['id']}")
-        print(row)
+        print(row.replace("None%", "—"))
         print(f"下一步：python3 scripts/live_log.py report --ledger {path} --month {trade['trade_date'][:7]}")
         return 0
     except InputError as exc:
@@ -711,6 +797,194 @@ def command_add(args) -> int:
     except OSError as exc:
         print(f"拒绝写入：{exc}", file=sys.stderr)
         return 2
+
+
+def turnover(trade):
+    if trade["amount"] is not None:
+        return trade["amount"]
+    if trade["shares"] is not None:
+        return trade["price"] * trade["shares"]
+    return None
+
+
+def allocation_label(trade, buys):
+    if trade["allocation"]:
+        return "／".join(dict.fromkeys(STRATEGIES[buys[key]["strategy"]] for key in trade["allocation"]))
+    return STRATEGIES[trade["strategy"]]
+
+
+STRATEGIES = {"short": "短线", "long": "中长线", "pending": "待分类"}
+
+
+def monthly_payload(trades, month):
+    if month:
+        trades = [t for t in trades if t["trade_date"][:7] <= month]
+    buys = {t["id"]: t for t in trades if t["side"] == "buy"}
+    rows = []
+    totals = {side: {"amount": Decimal(0), "covered": 0, "count": 0} for side in SIDES}
+    groups = {"short": [], "long": []}
+    realized = {"short": Decimal(0), "long": Decimal(0)}
+    allocated_counts = {"short": 0, "long": 0}
+    for trade in sorted(trades, key=lambda t: (t["trade_date"], t["id"])):
+        strategy = trade["strategy"]
+        selected = not month or trade["trade_date"].startswith(month)
+        if trade["allocation"]:
+            for ref, qty in trade["allocation"].items():
+                buy = buys[ref]
+                group = buy["strategy"]
+                fraction = Decimal(qty) / trade["shares"]
+                fees = {k: None if v is None else v * fraction for k, v in trade["fees"].items()}
+                groups[group].append(dict(trade, shares=qty, entry_ids=[ref], fees=fees,
+                                          price=turnover(trade) / trade["shares"]))
+                if selected:
+                    realized[group] += (turnover(trade) / trade["shares"] - turnover(buy) / buy["shares"]) * qty
+                    allocated_counts[group] += 1
+        elif strategy in groups and (trade["side"] == "buy" or trade["entry_ids"]):
+            item = trade
+            if trade["amount"] is not None and trade["shares"]:
+                item = dict(trade, price=trade["amount"] / trade["shares"])
+            groups[strategy].append(item)
+        if not selected:
+            continue
+        amount = turnover(trade) if trade["publish_size"] else None
+        counter = totals[trade["side"]]
+        counter["count"] += 1
+        if amount is not None:
+            counter["amount"] += amount
+            counter["covered"] += 1
+        rows.append(dict(date=trade["trade_date"], symbol=trade["symbol"], name=trade["name"],
+                         side=trade["side"], price=money(trade["price"]), strategy=allocation_label(trade, buys),
+                         grain="当日汇总" if trade["grain"] == "summary" else "逐笔",
+                         pairing="待配对" if trade["side"] == "sell" and not trade["entry_ids"] else "",
+                         shares=trade["shares"] if trade["publish_size"] else None,
+                         amount=money(amount) if amount is not None else None,
+                         weight=trade["weight"], note="；".join(filter(None, (trade["note"], "汇总待核" if trade["review"] else "")))))
+    sections = {}
+    for strategy, items in groups.items():
+        if items and (not month or any(t["trade_date"].startswith(month) for t in items)):
+            section = public_payload(items, month)
+            sections[STRATEGIES[strategy]] = {key: section[key] for key in ("round_trips", "stats")}
+            if allocated_counts[strategy] and all(t["publish_size"] for t in items):
+                sections[STRATEGIES[strategy]]["allocated_gross_cny"] = money(realized[strategy])
+    for counter in totals.values():
+        counter["amount"] = money(counter["amount"]) if counter["covered"] else None
+    short = sections.get("短线") or public_payload([], month)
+    return dict(ok=True, validates_trading_performance=False, month=month, trades=rows,
+                turnover=totals, strategies=sections, stats=short["stats"], round_trips=short["round_trips"])
+
+
+def monthly_markdown(payload):
+    lines = [f"# {payload['month'] or '全部'} 实盘记录", "", "口径见[实盘流水](README.md)。", "",
+             "| 日期 | 代码 | 名称 | 策略 | 方向 | 来源 | 成交价（元） | 股数 | 成交额（元） | 策略权重 | 备注 |",
+             "| --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |"]
+    for row in payload["trades"]:
+        weight = "—" if row["weight"] is None else f"{row['weight']}%"
+        cells = [row["date"], row["symbol"], row["name"], row["strategy"], SIDES[row["side"]],
+                 row["grain"], row["price"], row["shares"], row["amount"], weight,
+                 "；".join(filter(None, (row["note"], row["pairing"])))]
+        lines.append("| " + " | ".join(escape_note(str(v)) if v is not None else "—" for v in cells) + " |")
+    for side, counter in payload["turnover"].items():
+        amount = counter["amount"] or ("0" if not counter["count"] else "—")
+        lines.extend(["", f"{SIDES[side]}额（元） {amount}；公开金额覆盖 {counter['covered']}/{counter['count']} 行。"])
+    for label, section in payload["strategies"].items():
+        stats = section["stats"]
+        lines.extend(["", f"## {label}策略统计", "",
+                      "| 标的 | 买入日 | 卖出日 | 自然日 | 毛收益 | 净收益 |",
+                      "| --- | --- | --- | ---: | ---: | ---: |"])
+        for trip in section["round_trips"]:
+            net = trip["net_percent"]
+            lines.append(f"| {trip['symbol']} {escape_note(trip['name'])} | {trip['buy_date']} | {trip['sell_date']} | {trip['holding_days']} | {trip['gross_percent']}% | " +
+                         (f"{net}% |" if net is not None else "—（检查不完整） |"))
+        lines.extend(["", f"已平回合 {stats['closed']}；未平笔数 {stats['open']}。"])
+        for title, key in [("胜率","win_rate_percent"),("平均毛收益","avg_gross_percent"),("中位毛收益","median_gross_percent")]:
+            if stats[key] is not None:
+                lines.append(f"- {title}：{stats[key]}%")
+        if stats["closed"]:
+            best = max(section["round_trips"], key=lambda r: Decimal(r["gross_percent"]))
+            worst = min(section["round_trips"], key=lambda r: Decimal(r["gross_percent"]))
+            lines.extend([f"- 最好回合：{best['symbol']}，{best['sell_date']}，{best['gross_percent']}%",
+                          f"- 最差回合：{worst['symbol']}，{worst['sell_date']}，{worst['gross_percent']}%",
+                          f"- 平均持有：{stats['avg_holding_days']} 自然日"])
+        if "allocated_gross_cny" in section:
+            lines.append(f"- 本期指定数量配对的已实现毛盈亏（元）：{section['allocated_gross_cny']}")
+    return "\n".join(lines)
+
+
+def command_update(args):
+    path = Path(args.ledger)
+    try:
+        document = parse_document(path.read_text(encoding="utf8"))
+        ledger = validate_document(document)
+        rows = document["trades"]
+        target = next((r for r in rows if r["id"] == args.id), None)
+        if target is None:
+            raise InputError(["找不到成交编号"])
+        if args.command == "classify":
+            target["strategy"] = args.strategy
+        elif args.command == "pair":
+            if target["side"] != "sell":
+                raise InputError(["只能给卖出配对"])
+            parts = {}
+            for part in args.part:
+                ref, sep, qty = part.partition("=")
+                if not sep or ref in parts:
+                    raise InputError(["买入编号重复或配对格式错误"])
+                parts[ref] = integral(qty, "配对股数", 1)
+            if target.get("allocation") and target["allocation"] != parts:
+                raise InputError(["已有不同配对，请核对"])
+            if target.get("entry_id") or target.get("entry_ids"):
+                old_refs = target.get("entry_ids", [target.get("entry_id")])
+                if set(old_refs) != set(parts):
+                    raise InputError(["已有不同配对，请核对"])
+            target.pop("entry_id", None)
+            target.pop("entry_ids", None)
+            buy_strategies = {t["strategy"] for t in ledger["trades"] if t["id"] in parts}
+            if len(buy_strategies) > 1:
+                target["strategy"] = "pending"
+            elif len(buy_strategies) == 1:
+                target["strategy"] = buy_strategies.pop()
+            target["allocation"] = parts
+        else:
+            old = next(t for t in ledger["trades"] if t["id"] == args.id)
+            details = parse_document(Path(args.details).read_text(encoding="utf8"))
+            if old["grain"] != "summary" or not isinstance(details, list) or not details:
+                raise InputError(["必须指定当日汇总及完整明细数组"])
+            normalized = []
+            for raw in details:
+                if not isinstance(raw, dict):
+                    raise InputError(["无效明细"])
+                for k in ("trade_date","symbol","side","name","strategy","publish_size","note","weight"):
+                    raw.setdefault(k, old[k])
+                raw["replaces"] = old["id"]
+                item = normalize_trade(raw, 0)
+                if item["id"] == old["id"] or item["grain"] != "fill" or any(
+                    item[k] != old[k] for k in ("trade_date","symbol","side")
+                ) or item["shares"] is None:
+                    raise InputError(["明细编号、日期、证券、方向或数量不符；汇总待核"])
+                normalized.append(item)
+            if sum(t["shares"] for t in normalized) != old["shares"] or sum(turnover(t) for t in normalized) != turnover(old):
+                raise InputError(["明细数量或金额未核对一致；汇总待核"])
+            if old["entry_ids"] or any(args.id in t["entry_ids"] for t in ledger["trades"]):
+                raise InputError(["汇总已有买卖配对，须核对拆分后的配对；汇总待核"])
+            document.setdefault("replaced_summaries", []).append(target.copy())
+            rows[rows.index(target):rows.index(target)+1] = details
+        write_ledger(path, validate_document(document))
+        print("已更新", args.id)
+        return 0
+    except InputError as exc:
+        if args.command == "replace" and "old" in locals() and old["grain"] == "summary":
+            # Keep the original rows and source data if the proposed replacement fails.
+            original = read_ledger(path)
+            for item in original["trades"]:
+                if item["id"] == args.id:
+                    item["review"] = True
+            write_ledger(path, original)
+        print(f"拒绝写入：{exc}", file=sys.stderr)
+        return 2
+    except (OSError, ValueError) as exc:
+        print(f"拒绝写入：{exc}", file=sys.stderr)
+        return 2
+
 
 
 def command_report(args) -> int:
@@ -729,6 +1003,13 @@ def command_report(args) -> int:
         return 2
     if args.check:
         print(json.dumps({"ok": True, "errors": [], "validates_trading_performance": False}, ensure_ascii=False, indent=2))
+        return 0
+    if args.month and not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", args.month):
+        print("月份格式应为 YYYY-MM", file=sys.stderr)
+        return 2
+    if args.month or any(t["strategy"] != "short" or t["allocation"] or t["grain"] != "fill" or not t["entry_ids"] and t["side"] == "sell" or t["publish_size"] for t in ledger["trades"]):
+        payload = monthly_payload(ledger["trades"], args.month)
+        print(json.dumps(payload, ensure_ascii=False, indent=2) if args.json else monthly_markdown(payload))
         return 0
     if args.json:
         print(json.dumps(public_payload(ledger["trades"], args.month), ensure_ascii=False, indent=2))
@@ -749,7 +1030,7 @@ def build_parser() -> argparse.ArgumentParser:
     add.add_argument("--side", required=True, choices=["buy", "sell"])
     add.add_argument("--date", required=True, help="成交日 YYYY-MM-DD")
     add.add_argument("--price", required=True, help="成交价")
-    add.add_argument("--weight", required=True, help="策略子账户权重的整数百分比")
+    add.add_argument("--weight", help="策略子账户权重的整数百分比")
     add.add_argument("--shares", help="股数，仅存本地账本")
     add.add_argument("--commission", help="佣金，仅存本地账本")
     add.add_argument("--stamp-duty", dest="stamp_duty", help="印花税，仅存本地账本")
@@ -757,6 +1038,10 @@ def build_parser() -> argparse.ArgumentParser:
     add.add_argument("--entry", action="append", help="卖出对应的买入编号，可重复给多笔")
     add.add_argument("--note", help="公开备注，不含股数、金额和费用明细")
     add.add_argument("--dry-run", action="store_true", help="只校验并预览，不写入")
+    add.add_argument("--strategy", choices=["short","long","pending"])
+    add.add_argument("--grain", choices=["fill","summary"], default="fill")
+    add.add_argument("--amount", help="券商成交金额（元）")
+    add.add_argument("--publish-size", action="store_true", help="公开该行数量和金额")
     add.set_defaults(func=command_add)
 
     report = sub.add_parser("report", help="输出公开逐笔、已平回合和汇总")
@@ -765,15 +1050,39 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--check", action="store_true", help="只校验账本")
     report.add_argument("--json", action="store_true", help="输出 JSON")
     report.set_defaults(func=command_report)
+    for action in ("classify", "pair", "replace"):
+        cmd = sub.add_parser(action)
+        cmd.add_argument("--ledger", required=True)
+        cmd.add_argument("--id", required=True)
+        if action == "classify":
+            cmd.add_argument("--strategy", required=True, choices=["short","long","pending"])
+        elif action == "pair":
+            cmd.add_argument("--part", required=True, action="append", metavar="BUY_ID=SHARES")
+        else:
+            cmd.add_argument("--details", required=True, help="本地逐笔 JSON 数组")
+        cmd.set_defaults(func=command_update)
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
-    if not argv or argv[0] not in {"add", "report", "-h", "--help"}:
+    if not argv or argv[0] not in {"add", "report", "classify", "pair", "replace", "-h", "--help"}:
         argv = ["report", *argv]
     args = build_parser().parse_args(argv)
-    return args.func(args)
+    if args.command == "report":
+        return args.func(args)
+    lock = Path(str(args.ledger) + ".lock")
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        handle = lock.open("x")
+    except FileExistsError:
+        print("账本正被写入，请稍后重试", file=sys.stderr)
+        return 2
+    try:
+        with handle:
+            return args.func(args)
+    finally:
+        lock.unlink()
 
 
 if __name__ == "__main__":

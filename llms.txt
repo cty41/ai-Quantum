@@ -43,7 +43,7 @@ What a clone ships: evidence-driven A-share liquidity-repair notes for several t
 - [Example configuration](skills/pre-open-overnight-risk-check/examples/config.example.yaml): public example only, not a holding and not a scheduler
 - [Short-term dialogue skill](skills/short-term-dialogue-principles/SKILL.md): how an uncertain trade is talked through. Hypothesis first, facts, interpretation, and decisions kept apart, graded evidence, dissent kept, review by process. Not a rule set and not an order path
 - [Live trade log skill](skills/live-trade-log/SKILL.md): record a filled trade, append the local ledger, render the public log. Share counts and fee details stay local. Not an order program
-- [Public live trade log](docs/live-log/README.md): per-trade entries, integer strategy-subaccount weight, closed round trips, and monthly archive. `python3 scripts/live_log.py`. Gross return excludes fees; net return only when all three fee fields are complete. Passing it does not validate trading performance
+- [Public live trade log](docs/live-log/README.md): one monthly journal across strategies, pending classifications, explicit sell allocations and reconciled daily summaries. `python3 scripts/live_log.py`. Gross return excludes fees; net return only when all three fee fields are complete. Passing it does not validate trading performance
 
 ## Status
 
