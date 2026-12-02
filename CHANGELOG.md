@@ -4,6 +4,8 @@
 
 ## 2026-12-02
 
+- [统一实盘流水](docs/live-log/README.md)按月收录各策略成交，支持待分类、卖出数量配对和券商汇总核对替换。
+
 - [四组观察时间线](docs/cases/2026-12-liquidity-observations.md)记录当时采用的参照、价位用途、失效与修正。
 - [新开仓情景比较](docs/hold-sell-compare.md)补充每股往返成本及不同下行退出价对应的打平胜率。
 - [流动性修复模板](skills/liquidity-repair/output-template.md)增加沪深 300 ETF 与创业板 ETF 的 30 日平值 IV，以及两个各有有效分母的市场宽度指标。市场分歧随个股触发一起记录。

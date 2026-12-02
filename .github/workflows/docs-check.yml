@@ -26,3 +26,5 @@ jobs:
         run: python3 scripts/test_entry_scenarios.py
       - name: market context arithmetic
         run: python3 scripts/test_market_context.py
+      - name: unified live journal
+        run: python3 scripts/test_monthly_journal.py
