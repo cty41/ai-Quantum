@@ -22,3 +22,7 @@ jobs:
         run: python3 scripts/test_hold_sell.py
       - name: live log aggregation
         run: python3 scripts/test_live_log.py
+      - name: new entry arithmetic
+        run: python3 scripts/test_entry_scenarios.py
+      - name: market context arithmetic
+        run: python3 scripts/test_market_context.py
