@@ -150,6 +150,8 @@ The files under `skills/pre-open-overnight-risk-check/examples/acceptance/` and 
 
 ## What may be published
 
+Positions and fills supplied by the user for this project may be published with dates, securities, sides, prices, share counts and amounts. The monthly medium- and long-term log distinguishes quantities traded from holdings at a point in time. The short-term strategy report retains its own aggregation rules. Account identifiers, credentials, original account screenshots and the complete local ledger stay private.
+
 This repository is public. It may contain the discipline, blank templates, the checklist skills, examples marked synthetic, one separately authorized single-trade record, and per-trade entries aggregated under the [public live trade log](docs/live-log/README.md) caliber — date, code, name, direction, fill price, integer strategy-subaccount weight, gross return, and note only; no share counts, amounts, fee details, accounts, other holdings, or a ratio that would reveal account size. The separately authorized single-trade record may include its own share count, prices, and amounts. It does not include total capital, other holdings, or a percentage that would reveal those totals. Do not push other filled plans, reviews, live check records, account or broker identifiers, secrets, or private notification addresses.
 
 Private skill copies or three private routines in the original environment are not part of this repository. A clone does not include them, and they are not auto-installed into Cursor. The supported place to read the skills is `skills/` inside a complete clone.
