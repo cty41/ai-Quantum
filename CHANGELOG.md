@@ -4,6 +4,7 @@
 
 ## 2026-12-02
 
+- 新增[分市场监控启用流程](skills/liquidity-repair/monitoring.md)。研究后可选择早盘新闻、盘中观察及午后新闻补核；A 股和港股分别按所选证券和市场日历登记，由宿主提供调度。
 - [统一实盘流水](docs/live-log/README.md)按月收录各策略成交，支持待分类、卖出数量配对和券商汇总核对替换。
 
 - [四组观察时间线](docs/cases/2026-12-liquidity-observations.md)记录当时采用的参照、价位用途、失效与修正。

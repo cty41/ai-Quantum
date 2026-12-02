@@ -63,6 +63,8 @@ Answer that page's last three questions separately: whether the data are suffici
 6. If the task is only pre-open, read the [pre-open skill](skills/pre-open-overnight-risk-check/SKILL.md) instead, and use the "追加：盘前" section of the same synthetic record as the example. The [source guide](skills/pre-open-overnight-risk-check/sources.md) lists candidate pages. It is not a fetcher.
 7. From the clone, run `python3 scripts/check_docs.py`. Before a real observation, save a private copy of the [trade plan](docs/templates/trade-plan.md) and fill that copy. Afterward, use the [review card](docs/templates/review.md). The caller supplies the horizon, hypothesis, names, evidence cutoff, sellable quantity, board price limit, and minimum order unit. Do not invent a missing value. The [Yizhongtian example](skills/liquidity-repair/examples/yizhongtian.md) only shows how the public names are applied. It contains no prices.
 
+After research, use the [market monitoring workflow](skills/liquidity-repair/monitoring.md) to offer independent mainland or Hong Kong stock observations and news checks. Persistent scheduling depends on the host.
+
 <a id="workflows"></a>
 
 ## Core workflows
