@@ -31,6 +31,7 @@ English boundary, in short: supported scope is A-share liquidity repair inside a
 | 开盘前官方公告栏、必试覆盖审计、按影响链筛选（含方向偏正向的正式通知）；已公布未生效事项留在观察日历上；日历和会话分开仍在同一技能里 | [盘前检查](skills/pre-open-overnight-risk-check/SKILL.md) | 不要把 [来源指南](skills/pre-open-overnight-risk-check/sources.md) 当成可执行适配器。必试渠道未取到时整份写「检查不完整」，打不开的页面不要写成「未见风险」。公告已交易不是撤下待生效日历的理由。盘前检查覆盖不了当日午间发布 |
 | 同一笔从盘前追加到复盘 | [交易记录](docs/trade-record.md)。只追加，不改计划快照 | 不要为每一段新建一份记录 |
 | 第一次看格式 | [合成走查 01](docs/examples/synthetic/01-complete-walkthrough.md) | 不要把它写成当前行情或交易建议 |
+| 新开仓情景、双 IV 和市场宽度 | [新开仓演算](scripts/entry_scenarios.py)、[市场背景方法](skills/liquidity-repair/SKILL.md)、[离线公式](scripts/market_context.py) | 打平胜率是情景门槛；市场分歧随个股原等级记录。 |
 | 继续持有和现在卖出的增量净额 | [情景比较](docs/hold-sell-compare.md)，命令 `python3 scripts/hold_sell.py` | 不要当成新的入场规则，也不要编造胜率 |
 | 记录已经成交的买卖，或更新公开实盘记录 | [实盘记录技能](skills/live-trade-log/SKILL.md)，口径和聚合见 [公开实盘记录](docs/live-log/README.md)，命令 `python3 scripts/live_log.py add` 和 `report` | 不要把计划、挂单或假设写成成交。不要提交本地账本，不要在公开页加股数、金额或费用明细，也不要把权重改成分母为账户或组合的比例 |
 

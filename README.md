@@ -85,6 +85,8 @@
 | 成交后记一笔：追加本地账本并更新公开逐笔 | [实盘记录技能](skills/live-trade-log/SKILL.md)，口径和按月聚合见 [公开实盘记录](docs/live-log/README.md) |
 | 开盘前检查：原则驱动，必试覆盖审计，按影响链筛选（含方向偏正向的正式通知）；已公布未生效事项留在观察日历上 | [skills/pre-open-overnight-risk-check/SKILL.md](skills/pre-open-overnight-risk-check/SKILL.md) |
 | 第一次看一份记录怎么追加 | [合成走查 01](docs/examples/synthetic/01-complete-walkthrough.md)。合成例，不是当前建议 |
+| 比较新开仓的多个下行情景 | [离线演算](docs/hold-sell-compare.md)。输入入场价、上行与下行退出价及每股往返成本，计算各情景的净盈亏和打平所需胜率。 |
+| 判断个股修复与市场背景是否分歧 | [观察方法](skills/liquidity-repair/SKILL.md)、[四组历史案例](docs/cases/2026-12-liquidity-observations.md)。同时看两个 ETF 的 30 日平值 IV、上涨占比和十分钟新低占比。个股照常提醒，背景缺数标「检查不完整」。行情采集与定时提醒由宿主提供。 |
 | 继续持有相对于现在卖出的增量净额 | [docs/hold-sell-compare.md](docs/hold-sell-compare.md)。不是新的入场规则 |
 
 通用规则不写死证券、价位、数量或仓位门槛。观察名单、持有窗口、截止时间、证据存放处和接收人由当次调用方提供。

@@ -21,6 +21,8 @@ What a clone ships: evidence-driven A-share liquidity-repair notes for several t
 
 - [Strategy](docs/strategy.md): the discipline. Chinese. Do not treat the READMEs as a second copy
 - [Trade record](docs/trade-record.md): one record, three separate answers, append only. Fields date from `2026-11-14.2`; discipline version is `2026-11-27` (previous text `2026-11-23.1`; earlier public text `2026-11-14.3`)
+- [New-entry scenario calculator](scripts/entry_scenarios.py) and [usage](docs/hold-sell-compare.md)
+- [Offline market-context calculations](scripts/market_context.py) and [four-group observation history](docs/cases/2026-12-liquidity-observations.md)
 - [Hold versus sell now](docs/hold-sell-compare.md): incremental net proceeds, not buy cost. A breakeven threshold is not a measured probability. `python3 scripts/hold_sell.py`
 - [Synthetic walk-through](docs/examples/synthetic/README.md): frozen as-of examples. Not quotes or news
 - [Liquidity repair skill](skills/liquidity-repair/SKILL.md): close, margin, peer, and VWAP recipes, plus the midday official-news check when a position is still held across the lunch break. Not a deployed job
