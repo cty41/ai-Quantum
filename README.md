@@ -142,6 +142,7 @@
 | [skills/short-term-dialogue-principles/SKILL.md](skills/short-term-dialogue-principles/SKILL.md) | 短线观察对话原则：先问清假设再解释盘面，事实、解释与决定分开，证据分级，保留反对，复盘对过程。不是买卖规则 |
 | [skills/live-trade-log/SKILL.md](skills/live-trade-log/SKILL.md) | 记一笔已成交的买卖：追问缺项、追加本地账本、生成公开逐笔。不是下单程序 |
 | [docs/live-log/README.md](docs/live-log/README.md) | 公开实盘记录：口径、逐笔字段、回合和按月归档 |
+| [2026-12](docs/long-term-log/2026-12.md) | 经授权公开的中长线实盘成交，独立于短线策略统计。 |
 
 合成验收例在 `skills/pre-open-overnight-risk-check/examples/acceptance/` 和 `docs/examples/synthetic/`，不是真实行情或新闻。
 

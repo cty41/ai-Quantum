@@ -142,6 +142,7 @@ The checks live in the strategy, the [liquidity indicators](skills/liquidity-rep
 | [skills/short-term-dialogue-principles/SKILL.md](skills/short-term-dialogue-principles/SKILL.md) | Short-term dialogue principles: hypothesis before reading the tape, facts, interpretation, and decisions kept apart, graded evidence, dissent kept, review by process. Not a trading rule set |
 | [skills/live-trade-log/SKILL.md](skills/live-trade-log/SKILL.md) | Record a filled trade: ask for missing fields, append the local ledger, render the public log. Not an order program |
 | [docs/live-log/README.md](docs/live-log/README.md) | Public live trade log: caliber, per-trade fields, round trips, and monthly archive |
+| [2026-12](docs/long-term-log/2026-12.md) | Separately authorized medium- and long-term fills, excluded from short-term strategy statistics. |
 
 The files under `skills/pre-open-overnight-risk-check/examples/acceptance/` and `docs/examples/synthetic/` are synthetic. They are not market data or news.
 
