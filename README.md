@@ -63,6 +63,8 @@
 6. 任务若只是开盘前，改读 [盘前技能](skills/pre-open-overnight-risk-check/SKILL.md)，仍用同一份合成记录里的「追加：盘前」作例子。[来源指南](skills/pre-open-overnight-risk-check/sources.md) 是候选页面，不是抓取程序。
 7. 在克隆里运行 `python3 scripts/check_docs.py`。真实一次观察开始前，把 [交易计划卡](docs/templates/trade-plan.md) 另存到私人位置再填写；结束后用 [复盘卡](docs/templates/review.md)。调用方自己提供持有窗口、假设、证券、证据截止、可卖数量、板块涨跌幅和最小申报单位。未知不要编造。[易中天示例](skills/liquidity-repair/examples/yizhongtian.md) 只说明公开名称怎么套用，不含价位。
 
+研究后可按[分市场监控](skills/liquidity-repair/monitoring.md)邀请启用 A 股或港股独立观察与新闻检查，持久调度由宿主提供。
+
 <a id="workflows"></a>
 
 ## 核心流程
