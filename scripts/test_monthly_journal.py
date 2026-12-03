@@ -31,6 +31,13 @@ class JournalTests(unittest.TestCase):
     def report(self):
         return json.loads(self.run_cli("report", "--month", "2026-11", "--json"))
 
+    def test_markdown_keeps_sample_caveats(self):
+        self.add("b", extra=("--strategy", "short"))
+        self.add("s", "sell", "11", "100", "2026-11-19", extra=("--strategy", "short", "--entry", "b"))
+        text = self.run_cli("report", "--month", "2026-11")
+        self.assertIn("毛收益未扣费；净收益在费用三项齐全时才计，缺一项留空并标「检查不完整」。", text)
+        self.assertIn("持有天数为自然日，不是交易日。样本小时胜率不是优势，通过本页也不表示交易方法有效。", text)
+
     def test_pending_classification_and_replay(self):
         self.add("b")
         self.assertEqual(self.report()["trades"][0]["strategy"], "待分类")
