@@ -907,6 +907,13 @@ def monthly_markdown(payload):
                           f"- 平均持有：{stats['avg_holding_days']} 自然日"])
         if "allocated_gross_cny" in section:
             lines.append(f"- 本期指定数量配对的已实现毛盈亏（元）：{section['allocated_gross_cny']}")
+    lines.extend(
+        [
+            "",
+            "> 毛收益未扣费；净收益在费用三项齐全时才计，缺一项留空并标「检查不完整」。",
+            "> 持有天数为自然日，不是交易日。样本小时胜率不是优势，通过本页也不表示交易方法有效。",
+        ]
+    )
     return "\n".join(lines)
 
 

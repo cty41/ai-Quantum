@@ -6,8 +6,8 @@ from hold_sell import InputError
 
 class EntryTests(unittest.TestCase):
     def test_case(self):
-        for price, expected in [("757.10", "32.1%"), ("747.30", "51.4%")]:
-            result = compare("764.99", "781.71", price, "0", "0")
+        for price, expected in [("90", "50.0%"), ("80", "66.7%")]:
+            result = compare("100", "110", price, "0", "0")
             self.assertEqual(format(result[2], ".1%"), expected)
 
     def test_costs(self):

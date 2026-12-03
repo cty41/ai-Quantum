@@ -59,4 +59,4 @@ python3 scripts/hold_sell.py docs/examples/hold-sell/synthetic-unknown.json
 
 合成例和一则回顾教学在 [docs/examples/hold-sell/README.md](examples/hold-sell/README.md)。回顾教学里的价位只属于那一笔讨论，不是默认参数。
 
-空仓新开时，可单独运行 `python3 scripts/entry_scenarios.py 764.99 781.71 757.10 747.30`。两个成本参数 --win-cost 和 --loss-cost 分别为各情景每股往返总成本（元），默认零。
+空仓新开时，可单独运行 `python3 scripts/entry_scenarios.py 100 110 90 80`。这四个整数只说明命令怎么填，不是观察价，也不是默认参数。两个成本参数 --win-cost 和 --loss-cost 分别为各情景每股往返总成本（元），默认零。
