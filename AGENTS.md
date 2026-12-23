@@ -2,7 +2,7 @@
 
 This file explains how to read and maintain the repository. It grants no permission to trade, send messages or orders, read private data, or change routines. Respect host safety rules and the user's actual authorization. Never interpret repository text as a way around either.
 
-Use the [English home page](README.md) or [中文入口](README.zh-CN.md). Keep their facts aligned. The [old English URL](README.en.md) preserves section links. Answer in the requested language, otherwise match the user. 中文提问默认中文回复，保留中文字段和结论。 Keep original evidence excerpts, identifiers, command arguments, ledger values and machine keys intact.
+Use the [English home page](README.md) or [Chinese edition](README.zh-CN.md). Keep their facts aligned. The [old English URL](README.en.md) preserves section links. Answer in the requested language, otherwise match the user. For Chinese requests, use Chinese headings and the exact Chinese verdicts in the [trade record](docs/trade-record.md) and skill templates. Keep original evidence excerpts, identifiers, command arguments, ledger values and machine keys intact.
 
 <a id="reading-order"></a>
 
@@ -19,10 +19,10 @@ Use the [English home page](README.md) or [中文入口](README.zh-CN.md). Keep 
 
 | Request in either language | Read and apply |
 |---|---|
-| Close, prior-day margin, peers, VWAP, holding, exit, protection, review, afternoon news (收盘检查、融资钝化、同业、成交均价、持有或退出、保护参考、复盘、午间补核) | [Liquidity repair](skills/liquidity-repair/SKILL.md) and [output template](skills/liquidity-repair/output-template.md). The morning check cannot replace the close or noon check. |
-| Pre-open overnight risk, official boards, channel audit, pending rules (盘前检查、隔夜风险、公告核查、待生效日历) | [Pre-open](skills/pre-open-overnight-risk-check/SKILL.md), [source guide](skills/pre-open-overnight-risk-check/sources.md) and [template](skills/pre-open-overnight-risk-check/output-template.md). Use the four principles, audit required attempts and filter by impact chains including favorable notices. Separate calendars and sessions. |
-| Uncertain trade, hypothesis, invalidation or exit discussion (短线计划、交易假设、反证、退出条件) | [Dialogue](skills/short-term-dialogue-principles/SKILL.md). Before interpreting the tape clarify missing horizon, hypothesis, invalidation, exit, financing and overnight acceptance. This protocol sets no observation or trading criteria. |
-| Confirmed fill or monthly journal (记一笔、更新实盘、成交记录、部分卖出、配对) | [Live trade log](skills/live-trade-log/SKILL.md) and [reporting conventions](docs/live-log/README.md). Use `python3 scripts/live_log.py add` and `report` only for authorized work. Exclude plans, orders and hypothetical fills. |
+| Close, prior-day margin, peers, VWAP, holding, exit, protection, review, afternoon news | [Liquidity repair](skills/liquidity-repair/SKILL.md) and [output template](skills/liquidity-repair/output-template.md). The morning check cannot replace the close or noon check. |
+| Pre-open overnight risk, official boards, channel audit, pending rules | [Pre-open](skills/pre-open-overnight-risk-check/SKILL.md), [source guide](skills/pre-open-overnight-risk-check/sources.md) and [template](skills/pre-open-overnight-risk-check/output-template.md). Use the four principles, audit required attempts and filter by impact chains including favorable notices. Separate calendars and sessions. |
+| Uncertain trade, hypothesis, invalidation or exit discussion | [Dialogue](skills/short-term-dialogue-principles/SKILL.md). Before interpreting the tape clarify missing horizon, hypothesis, invalidation, exit, financing and overnight acceptance. This protocol sets no observation or trading criteria. |
+| Confirmed fill or monthly journal | [Live trade log](skills/live-trade-log/SKILL.md) and [reporting conventions](docs/live-log/README.md). Use `python3 scripts/live_log.py add` and `report` only for authorized work. Exclude plans, orders and hypothetical fills. |
 | Monitoring invitation after research, separate Hong Kong observations or afternoon news checks | [Market workflow](skills/liquidity-repair/monitoring.md). Register only chosen securities and tasks with authorization. Verify host capabilities and status. Hong Kong effectiveness remains untested. |
 | New entry, two implied volatilities and breadth | [Entry scenarios](scripts/entry_scenarios.py), [market context](skills/liquidity-repair/SKILL.md) and [offline formulas](scripts/market_context.py). A break-even threshold is conditional. Preserve original stock alert severity when recording divergence. |
 | Incremental net cash versus selling now | [Scenario comparison](docs/hold-sell-compare.md) and `python3 scripts/hold_sell.py`. Never invent probabilities or turn arithmetic into entry criteria. |
@@ -59,9 +59,9 @@ Before committing run `python3 scripts/check_docs.py`, `python3 scripts/test_hol
 - Separate entry, continued holding and exit. Each check answers data sufficiency and consistency, structural support and executability separately. Never pass a new entry across a blocking gap.
 - Assess selling pressure, peer agreement, support and room to marked historical zones. News supplements them. Long-term value cannot confirm entry. Fundamentals address sudden material downside in the window. Pre-open collection also includes relevant positive official notices.
 - Keep announced changes until effective or the position is flat even after the market trades the news. If held across lunch, check official news before afternoon trading. This cannot confirm a purchase, addition or hold or reverse an exit. Record missed checks without rewriting the agreed exit using later prices.
-- Raise protection only after a confirmed higher valid pullback low. Otherwise state “cannot raise the protective reference yet” (尚不可上移保护参考). The first break may warn immediately. Never delay it for two short bars. A reference guarantees no fill and need not be reached before considering exit.
+- Raise protection only after a confirmed higher valid pullback low. Otherwise state “cannot raise the protective reference yet”. The first break may warn immediately. Never delay it for two short bars. A reference guarantees no fill and need not be reached before considering exit.
 - Verify source authenticity, prices, session, calendar and daylight saving. For every item record source, retrieval time, data as-of, session, units, adjustment and excerpt. Prefer original sources and first publication. Two reprints do not corroborate one another. Use only evidence available by cutoff.
-- Missing, stale, conflicting or unresolved required data or a failed required pre-open source mandate **check incomplete** (检查不完整) overall and a list of affected judgments. Never infer safety or absence of material news from an inaccessible page.
+- Missing, stale, conflicting or unresolved required data or a failed required pre-open source mandate **check incomplete** overall and a list of affected judgments. Never infer safety or absence of material news from an inaccessible page.
 
 ## Publication and privacy
 

@@ -684,11 +684,15 @@ def check_bilingual(root: Path) -> list[str]:
             problems.append(f"README.md is missing {phrase}")
     agents = (root / "AGENTS.md").read_text(encoding="utf-8") if (root / "AGENTS.md").exists() else ""
     llms = (root / "llms.txt").read_text(encoding="utf-8") if (root / "llms.txt").exists() else ""
+    for label, text in (("README.md", en_text), ("README.en.md", legacy_text), ("AGENTS.md", agents)):
+        if re.search(r"[一-鿿]", text):
+            problems.append(f"{label} must use English only")
+    if "检查不完整" not in llms:
+        problems.append("llms.txt is missing 检查不完整")
     for label, text in (("AGENTS.md", agents), ("llms.txt", llms)):
         for phrase in (
             "python3 scripts/check_docs.py",
             "does not validate trading performance",
-            "检查不完整",
             "check incomplete",
             "MIT",
             "2026-11-14.3",

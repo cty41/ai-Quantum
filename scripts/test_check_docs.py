@@ -28,6 +28,14 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn(old, text)
         path.write_text(text.replace(old, new), encoding="utf-8")
 
+    def test_english_entry_points(self):
+        self.assertEqual(checks.check_bilingual(self.root), [])
+        for name in ("README.md", "README.en.md", "AGENTS.md"):
+            with self.subTest(name=name):
+                with (self.root / name).open("a", encoding="utf-8") as page:
+                    page.write("中文示例")
+                self.assertIn(f"{name} must use English only", checks.check_bilingual(self.root))
+
     def test_missing_english_home(self):
         (self.root / "README.md").unlink()
         self.assertTrue(checks.check_bilingual(self.root))

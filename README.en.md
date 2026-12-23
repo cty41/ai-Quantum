@@ -1,6 +1,6 @@
 # ai-Quantum
 
-Read the [English README](README.md) or [中文说明](README.zh-CN.md). Older section links are preserved below.
+Read the [English README](README.md) or [Chinese edition](README.zh-CN.md). Older section links are preserved below.
 
 <a id="purpose"></a>
 
