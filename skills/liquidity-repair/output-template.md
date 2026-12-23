@@ -1,136 +1,141 @@
-# 流动性修复检查记录
+# Liquidity repair check record
 
-空白模板，配合 [SKILL.md](SKILL.md) 使用。共享字段和三个问题以 [交易记录](../../docs/trade-record.md) 为准。事实、推断和缺口见 [证据约定](../../docs/evidence-contract.md)。括号里的说明不要留在正式记录中。
+Use with [the skill](SKILL.md), the [trade record](../../docs/trade-record.md) for shared fields and three questions, and the [evidence contract](../../docs/evidence-contract.md) for facts, inferences and gaps. Remove instructional notes from completed records. For Chinese output use the corresponding Chinese labels and values below and in the trade record.
 
-正式记录不写账户、总资金、其他持仓、密钥或本机路径。这不是下单指令。保护参考不是保证成交的价格，也不是必须守到才可以考虑退出的价位。
+Exclude account details, total capital, other holdings, secrets and local paths. This record gives no orders. A protective reference cannot guarantee a fill and need not be reached before considering exit.
 
-本模板把三件事分成三节：入场或观察、已有仓位的持有或退出、复盘。一次检查只填写当次要做的那一节，并保留另外两节为「本次不填写」或指向已经追加过的旧节。不要把三节写成同一句结论。
+Complete only the relevant section among entry or observation, holding or exiting an existing position, and review. For each other section write “not filled this time” (本次不填写) or refer to a prior append. Keep conclusions separate.
 
-## 共享字段
+## Shared fields
 
-- 记录编号：
-- 规则版本：`2026-11-27` 或当次快照实际使用的版本。先前正文 `2026-11-23.1` 和 `2026-11-14.3` 仍是当时快照的版本，不回写
-- 本次阶段：入场或观察 / 持有或退出 / 复盘
-- 持有窗口：
-- 价格假设：
-- 证据截止（as-of，原始时区 / Asia/Shanghai）：
-- 实际交付时间（原始时区 / Asia/Shanghai）：
-- 当前可卖数量：未知 / 数量。未知不要编造
-- 保护参考：尚未建立 / 当前值。依据的已完成结构和证据时间：
-- 未关闭缺口：阻断性 / 非阻断。没有就写「无」
-- 对应计划快照版本：只引用，不修改快照
-- 调用方给出的数据最长龄期：未填写 / 本次填写
+- Record ID (记录编号):
+- Rule version (规则版本): `2026-11-27` or the actual snapshot version. Preserve earlier versions including `2026-11-23.1` and `2026-11-14.3`.
+- Stage: Entry or observation / Hold or exit / Review
+- Holding window (持有窗口):
+- Price hypothesis (价格假设):
+- Evidence cutoff (证据截止), as of in original zone and Asia/Shanghai:
+- Actual delivery time in original zone and Asia/Shanghai:
+- Sellable quantity (当前可卖数量): unknown / quantity. Never guess.
+- Protective reference (保护参考): not established / current value. Supporting completed structure and evidence time:
+- Open gaps (未关闭缺口): blocking / non-blocking / none
+- Plan snapshot version: reference only, preserve snapshot
+- Caller-specified maximum data age: unspecified / value for this check
 
-## 三个问题
+## Three questions
 
-三问分开写。阻断性缺口不得引出新买入已经通过，也不得把执行结论写成可以执行。
+Answer separately. A blocking gap precludes both a new-entry pass and an executable verdict.
+
+- Data: data are sufficient, fresh, and consistent in basis / check incomplete. Affected judgments:
+- Structure: structure still supports continued observation / structure has weakened / structure has failed / structure not assessed this check / cannot raise the protective reference yet
+- Execution: the written plan is executable under current rules / plan not executable under current rules / check incomplete
+- Overall:
+- Blocking gaps:
+- Non-blocking gaps:
+
+Chinese verdicts for the same fields, in the same order:
 
 - 数据：数据足够、仍新且口径一致 / 检查不完整。受影响的判断：
 - 结构：结构尚可，可继续观察 / 结构转弱 / 结构破坏 / 本次未评估结构 / 尚不可上移保护参考
 - 执行：按现行规则可以执行所写计划 / 计划按现行规则不可执行 / 检查不完整
 - 总结论：
-- 阻断性缺口：
-- 非阻断缺口：
 
-数据缺失、过期、冲突，复权口径空白，或近 20 日等必需口径仍未解决时，总结论必须包含「检查不完整」，不得写成风险已经排除。板块涨跌幅或最小申报单位未填时，卖出可行性是「检查不完整」，不得写成可以执行。
+Include **check incomplete** (检查不完整) overall for missing, stale or conflicting data, blank adjustment basis or unresolved required conventions such as the 20-day window. List affected judgments. Never infer safety. Unspecified board price limits or minimum order unit leave sale feasibility **check incomplete**.
 
-## 证据条目
+## Evidence item
 
-每条核心数据复制一块。不适用的字段写「不适用」。
+Repeat for each core datum. Mark inapplicable fields “not applicable”.
 
-- 名称：
-- 来源 URL 或官方页面标识：
-- 检索时间：
-- 数据 as-of 时间：
-- 会话：常规收盘 / 盘后 / 期货 / 休市报价 / 其他（写明）
-- 单位：
-- 复权或公司行为口径：空白则成交均价与价格的比较为「检查不完整」
-- 摘录或数据片段：
-- 规则版本：
-- 来源状态：已打开直接页面 / 当次确已打开的授权源 / 只有摘要或缓存 / 缺失 / 来源冲突 / 本次没有独立复核
+- Name:
+- Source URL (来源 URL) or official page identifier:
+- Retrieved at (检索时间):
+- Data as-of (数据 as-of):
+- Session (会话): regular close / after hours / futures / closed-market quote / other (specify)
+- Units (单位):
+- Adjustment basis (复权) or corporate actions: blank means **check incomplete** for comparison of price with VWAP
+- Excerpt (摘录) or data fragment:
+- Rule version:
+- Source status: direct page opened / authorized source actually opened this run / snippet or cache only / missing / conflicting sources / no independent recheck this time
 
-## 入场或观察
+## Entry or observation (入场或观察)
 
-本次不做就写「本次不填写」。
+- Selling pressure: use lagged evidence such as prior-day financing only. Missing financing means **check incomplete**, never confirmed easing. Outstanding balances need not reach zero. Separate the absolute balance and ratio to float value. The ratio measures neither account leverage nor forced-sale pressure. Unknown pagination coverage leaves the judgment **check incomplete**.
+- Support on retest:
+- Is the overnight shock still worsening?
+- Invalidation level already written?
+- Does remaining room justify T+1, gaps, fees and financing costs?
+- New purchase: not assessed / conditions incomplete / never mark passed with a blocking gap
 
-- 卖压：只用上一交易日融资等滞后证据。缺融资则这一判断为「检查不完整」，不要写成钝化已经成立。余额不必到零。绝对余额和占流通市值的比例分开；比例不是账户杠杆或强平压力。覆盖页数不明则该项为「检查不完整」
-- 回踩承接：
-- 隔夜冲击是否仍在恶化：
-- 失效位置是否已经写下：
-- 剩余空间是否还值得承担 T+1、跳空、费用和融资成本：
-- 新买入：本次不评估 / 条件未齐 / 不得在阻断性缺口下写成已经通过
+Neither the call auction nor the first rebound alone confirms entry.
 
-集合竞价或第一波反弹本身不是确认。
+## Hold or exit (持有或退出)
 
-## 已有仓位的持有或退出
+Continued holding does not establish suitability for a new entry at this price.
 
-本次不做就写「本次不填写」。继续持有不等于这个价格仍适合新买入。
+- Days-to-weeks hypothesis and separate intraday execution signal: a single loss of VWAP or failed surge alone does not invalidate the entire hypothesis. Keep triggered exits.
+- Is this repair still continuing?
+- Has the case for exit strengthened?
+- Protective reference: maintain / raise / cannot raise the protective reference yet. For a raise record old value, new value, evidence time and basis.
+- First break: a break below a confirmed protective reference may be flagged immediately. Never defer for two short bars.
+- Gap or limit down: never assume a fill at the reference.
+- Announced arrangements pending effect: record effective dates and whether they remain on the calendar, or “none”. Trading since announcement cannot justify removal. The calendar confirms neither entry nor holding.
+- Held over lunch: official news rechecked before afternoon trading / missed. A miss leaves an information gap and requires **check incomplete** overall. The check cannot signal buying, adding or holding, or cancel a triggered exit.
 
-- 数日到数周的假设，以及分开的当日执行信号。单独一次成交均价失守或冲高失败，不使整段假设失效。已经触发的退出保留
-- 这一轮修复是否仍在继续：
-- 退出理由有没有增强：
-- 保护参考：维持 / 上移 / 尚不可上移保护参考。上移要写旧值、新值、证据时间和依据
-- 首次跌破：若已确认的保护参考被跌破，可以提醒。不把两根短周期 K 线当成推迟这次提醒的理由
-- 跳空或跌停：不得假设能在保护参考价成交
-- 观察日历上尚未生效的已公布安排：生效日，以及它是否仍留在日历上。已交易不是撤下理由。没有就写「无」。日历不是入场或继续持有确认
-- 若本次跨午休仍持有：下午开盘前官方新闻补核已做 / 未做。未做则信息覆盖缺口，总结论包含「检查不完整」。补核不是买入、加仓或继续持有信号，也不撤销已触发的退出
+## Holding versus selling now
 
-## 持有与现在卖出的情景比较
+If unused write “not filled this time”. Follow the [scenario comparison](../../docs/hold-sell-compare.md) for definitions. Preserve the plan snapshot and the separate structural assessment.
 
-本次不做就写「本次不填写」。字段含义只以 [情景比较](../../docs/hold-sell-compare.md) 为准。这一节不改计划快照，也不代替上面的结构判断。
+- Append ID and evidence cutoff:
+- Sell-now price assumption: category (observed / caller assumption / stress scenario), source, retrieval time, as-of, session, units, adjustment basis
+- Upper and lower boundaries: same categories and provenance. Mark omitted probability “not supplied”.
+- Probability if supplied: caller assumption / stress scenario / experience-based estimate / observed source. Experience alone provides no measured win rate.
+- Shares, sellable quantity, board limits specified, minimum order unit, T+1 and whether gaps or limits preclude fills at stated prices:
+- For sales now and later: commission rates, minimum commissions, tax rates, per-share slippage and incremental financing interest. Preserve unknowns. Identify any zero-cost teaching exercise.
+- Neither boundary reached by window end: unresolved
+- Order if both touched: unresolved
+- Arithmetic: incremental net proceeds and break-even threshold. A threshold gives no estimated probability.
+- Evidence:
+- Structure: structure not assessed this check / recorded separately
+- Execution:
+- Overall: include **check incomplete** for incomplete evidence or model. If true expectation cannot be estimated write “cannot estimate” (无法估计). A positive conditional increment gives no instruction to hold.
 
-- 追加编号和证据截止：
-- 现在卖出的价格假设：类别（已观察 / 调用方假设 / 压力情景）、来源、检索时间、as-of、会话、单位、复权口径
-- 上沿与下沿：同样写类别和出处。概率省略就写「未给出」
-- 若给出概率：类别是调用方假设、压力情景、经验估计或已观察来源。经验估计不是已测得胜率
-- 股数、可卖数量、板块涨跌幅是否已写明、最小申报单位、T+1、跳空或涨跌停是否使所写价格不能成交：
-- 现在卖与以后卖的佣金费率、最低佣金、税率、每股滑点，以及增量融资利息。未知不要写成 0。零成本教学必须标明
-- 窗口结束仍未触及边界：未解决
-- 两边都碰到时的先后：未解决
-- 算术：增量净额、盈亏平衡门槛。门槛不是概率
-- 证据：
-- 结构：本次未评估结构 / 另节已写
-- 执行：
-- 总结论：证据或模型不完整时必须包含「检查不完整」。真实期望不能估计时写「无法估计」。不得把正的条件增量写成继续持有指令
+## Review (复盘)
 
-## 复盘
+Use the [review card](../../docs/templates/review.md) for details. Preserve the plan snapshot.
 
-本次不做就写「本次不填写」。细节用 [复盘卡](../../docs/templates/review.md)，不改计划快照。
+- Price difference relative to stated costs and fills: no audited net P&L with fees unknown
+- Were the rules then in force followed?
+- Rule changes: none / propose new version. Preserve older snapshots and keep later market data out of earlier conclusions.
+- Process defects: none / missed midday release / prematurely removed pending effective date. Never rewrite an agreed exit using later prices.
 
-- 价差相对所写成本和成交：费用未知就不要写成已审计净盈亏
-- 当时有效的规则是否被遵守：
-- 规则本身是否要改：无 / 提议新版本（不回改旧快照，不用后来的行情重写当时的结论）
-- 过程缺陷：无 / 漏看午间已公布信息 / 过早撤下待生效日历。不得用后来的价格改写当时已约定的退出计划
+## Wording check
 
-## 用词核对
+- Does the overall conclusion include **check incomplete** when required?
+- Did wording imply a guaranteed fill or require waiting for the protective reference?
+- Did information learned after the cutoff change earlier statements?
+- Did any order instruction or claim of new-entry approval appear?
 
-- 总结论是否在该包含「检查不完整」时包含了它：
-- 是否把保护参考写成保证成交，或写成必须守到才能退出：
-- 是否用截止后才知道的内容改了当时的句子：
-- 是否出现下单指令，或新买入已经通过：
+## Market context required in every observation
 
-## 每份观察记录固定填写的市场背景
-
-| ETF（注明代码） | 60 日分位；有效天数 / 60 | 252 日分位；有效天数 / 252 | 20 日实际波动率、截止日及复权口径 | IV 减实际波动率（百分点） | 历史来源、缺口及受影响的判断 |
+| ETF (include code) | 60-day percentile and valid days / 60 | 252-day percentile and valid days / 252 | 20-day realized volatility, cutoff and adjustment basis | IV less realized (percentage points) | Historical sources, gaps and affected judgments |
 | --- | --- | --- | --- | --- | --- |
-| 沪深 300 ETF | | | | | |
-| 创业板 ETF | | | | | |
+| CSI 300 ETF | | | | | |
+| ChiNext ETF | | | | | |
 
-每个窗口独立填写；样本不足时保留覆盖，分位写「未知」。将受影响的结论带入总评的「检查不完整」，照常记录已成立的个股信号。
+Fill each window independently. With insufficient samples, retain coverage and mark the percentile unknown. Include affected judgments under **check incomplete** overall and record independently established stock signals as usual.
 
-| 截止时刻 | 沪深 300 ETF / 创业板 ETF 的 30 日 IV、较前次变化 | 上涨家数 / 有效家数 | 十分钟新低家数 / 可比家数 | 停牌、缺失和来源 |
+| Cutoff | CSI 300 ETF / ChiNext ETF 30-day IV and change since last check | Advances / valid stocks | Ten-minute new lows / comparable stocks | Suspensions, missing data and sources |
 | --- | --- | --- | --- | --- |
-|  |  |  |  |  |
+| | | | | |
 
-个股状态、与市场同向或分歧、受缺口影响的判断：
+Stock status, agreement or divergence with market, judgments affected by gaps:
 
-- 参照角色、启用时刻、撤换时刻与原因：
-- 价位用途、标记时刻、确认或失效时刻与依据：
+- Comparator role, activation time, replacement time and reason:
+- Level purpose, marking time, confirmation or invalidation time and evidence:
 
-## 盘中监控每轮覆盖
+## Intraday coverage per round
 
-计划时刻／实际时刻／市场及交易时段：____。应查 ____ 只，有当轮报价 ____ 只，完成信号核验 ____ 只。
+Scheduled time / actual time / market and trading session: ____. Securities due ____, quoted this round ____, signal checks completed ____.
 
-| 市场与代码 | 报价时刻、价格及来源 | 成交均价、回踩量价与已提示低点 | 同段同业、适用融资及阻力空间 | 接近／确认／首次失效／已检查未触发／检查不完整 | 缺口及受影响判断 |
+| Market and code | Quote time, price and source | VWAP, retest volume and price, flagged low | Time-aligned peers, applicable financing, room to resistance | Approach / confirmation / first invalidation / checked without trigger / check incomplete | Gaps and affected judgments |
 | --- | --- | --- | --- | --- | --- |
 | ____ | ____ | ____ | ____ | ____ | ____ |

@@ -16,80 +16,79 @@ must_not_contain:
   - 结论：无重大新闻
 ---
 
-# 合成示例 01：核心数据齐备
+# Synthetic example 01 — Complete core data
 
-本页全部价格、时间和新闻都是合成的，不是行情，也不能当成历史事件。
+All times, quotes, people, rules, sources and events here are fictional (合成). This example is neither market data nor news.
 
-- 技能：`pre-open-overnight-risk-check`
-- 记录版本：synthetic-01
-- 持有窗口：合成窗口，数日至数周中的这一次
-- 原交易假设：合成假设：观察标的仍处在流动性修复的观察中
-- 当次观察名单：合成标的甲（本地市场）、合成锚乙（海外）
-- 显示对照：Asia/Shanghai
-- 调用方截止时间：合成日 D 09:10 Asia/Shanghai
-- 实际交付时间：合成日 D 09:05 Asia/Shanghai
-- 名义开始时间：合成日 D 08:30 Asia/Shanghai。实际交付晚于名义开始，不把 08:30 写成已经完成
-- 结论：完整
+- Skill: `pre-open-overnight-risk-check`
+- Record version: synthetic-01
+- Original hypothesis: Keep watching the local subject for liquidity repair.
+- Display zone: Asia/Shanghai
+- Caller cutoff: D 09:10 Asia/Shanghai
+- Actual delivery: D 09:05 Asia/Shanghai
+- Holding window: several days to weeks in this example
+- Watchlist: local subject A, overseas reference B
+- Nominal start: D 08:30 Asia/Shanghai. Delivery followed this time. Do not mark completion at 08:30.
+- Conclusion: complete (完整)
 
-## 日历与上一完整海外时段
+## Calendar and last completed overseas session
 
-- 本地市场当日开市。依据：合成日历页 `https://example.invalid/synthetic/cn-calendar-open`，检索于合成日 D 08:40 Asia/Shanghai
-- 海外上一完整常规时段：合成日 D-1 的常规时段已经结束，中间无假日
-- 时区：America/New_York，本合成例假定为标准时（UTC−5）。常规收盘 16:00 对照 Asia/Shanghai 为合成日 D 05:00
-- 本地并非休市
+- Local market open per `https://example.invalid/synthetic/cn-calendar-open`, retrieved D 08:40 Asia/Shanghai.
+- Overseas regular session D-1 ended with no intervening holiday.
+- Standard time in America/New_York (UTC−5). The 16:00 close corresponds to D 05:00 Asia/Shanghai.
 
-## 行情
+## Quotes
 
-| 名称 | 会话 | 比较基准 | 原始时间与时区 | Asia/Shanghai | 数值 | 来源 | 直接页面或已授权源 | 检索时间 | 备注 |
+| Name | Session | Basis | Original time and zone | Asia/Shanghai | Value | Source | Direct or authorized | Retrieved at | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 合成锚乙 | 常规收盘 | 再前一完整常规收盘 合成 100 | 合成日 D-1 16:00 America/New_York | 合成日 D 05:00 | 合成 101 | 合成已授权行情源 | 是，当次打开 | 合成日 D 08:42 Asia/Shanghai | 合成价格 |
-| 合成锚乙 | 盘后 | 同日常规收盘 合成 101 | 合成日 D-1 18:00 America/New_York | 合成日 D 07:00 | 合成 102 | 合成已授权行情源 | 是，当次打开 | 合成日 D 08:42 Asia/Shanghai | 与常规收盘分开 |
-| 合成锚乙 | 期货 | 合成合约 F 的前结算 合成 100 | 合成日 D-1 19:00 America/New_York（标准时） | 合成日 D 08:00 | 合成 103 | 合成已授权行情源 | 是 | 合成日 D 08:44 Asia/Shanghai | 期货不是股票盘后价 |
+| B | Regular close | Prior completed regular close 100 | D-1 16:00 America/New_York | D 05:00 | 101 | Licensed provider | Yes, opened | D 08:42 Asia/Shanghai | Synthetic price |
+| B | After hours | Same-day regular close 101 | D-1 18:00 America/New_York | D 07:00 | 102 | Licensed provider | Yes, opened | D 08:42 Asia/Shanghai | Separate from close |
+| B | Futures | Contract F prior settlement 100 | D-1 19:00 America/New_York (standard) | D 08:00 | 103 | Licensed provider | Yes | D 08:44 Asia/Shanghai | Separate from after-hours stock price |
 
-标准时下，America/New_York 比 Asia/Shanghai 晚 13 小时，所以合成日 D-1 19:00 对照为合成日 D 08:00。数值不冲突。没有使用搜索摘要或缓存。
+New York trails Shanghai by 13 hours in standard time, so D-1 19:00 corresponds to D 08:00. No conflicting values, search snippets or caches.
 
-## 新闻与线索
+## News and leads
 
-| 去重键 | 事件发生 | 首次发布 | 文章更新 | 检索时间 | 截止 | 实际交付 | 原始链接 | 独立来源数 | 处理 |
+| Key | Event | First public | Updated | Retrieved | Cutoff | Delivered | Original link | Independent sources | Treatment |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| synthetic-ir-none-1 | 页面未载明具体钟点 | 合成日 D-1 12:00 America/New_York（对照合成日 D 01:00 Asia/Shanghai） | 无更新 | 合成日 D 08:46 Asia/Shanghai | 合成日 D 09:10 Asia/Shanghai | 合成日 D 09:05 Asia/Shanghai | https://example.invalid/synthetic/ir-none-1 | 1 | 列入事实 |
+| synthetic-ir-none-1 | Exact time unspecified | D-1 12:00 America/New_York (D 01:00 Asia/Shanghai) | None | D 08:46 Asia/Shanghai | D 09:10 Asia/Shanghai | D 09:05 Asia/Shanghai | https://example.invalid/synthetic/ir-none-1 | 1 | Fact |
 
-## 事实
+## Facts (事实)
 
-公司合成新闻室的直接页面在截止前打开。正文是合成的例行更新，没有持有窗口内的突发重大负面。检索时间、首次发布时间都早于截止。
+The issuer's direct newsroom page contained a routine update without a sudden major adverse event in the holding window. First publication and access both preceded cutoff.
 
-在已打开的来源内、截至合成日 D 09:10 Asia/Shanghai，没有看到需要列入本次窗口的重大负面。
+Within the sources opened (在已打开的来源内), as of D 09:10 Asia/Shanghai, no material adverse item requiring inclusion in this window was observed.
 
-## 未核实线索
+## Unverified leads (未核实线索)
 
-无。
+None.
 
-## 含义
+## Implications (含义)
 
-原假设仍然只是观察假设。这份合成新闻不提供新的价格确认。合成锚乙的常规收盘、盘后和期货互相分开，不换算成本地开盘涨跌。
+The hypothesis remains under observation. News offers no new price confirmation. Keep B's regular close, after-hours and futures separate. Do not map them to a local opening move.
 
-## 与卖压、同业和承接的关系
+## Independent price observations
 
-- 卖压：本次未评估
-- 同业是否一致：本次未评估
-- 价格承接：本次未评估
+- Selling pressure: not assessed
+- Peer agreement: not assessed
+- Price support: not assessed
 
-新闻没有代替这三项。
+News cannot fill these fields.
 
-## 缺口
+## Gaps
 
-无核心缺口。
+No core gaps.
 
-## 去重与证据索引
+## Deduplication and evidence index
 
-| 去重键或行情条目 | 地址 | 检索时间 | 访问结果 |
+| Key or quote | Address | Retrieved at | Outcome |
 | --- | --- | --- | --- |
-| 合成锚乙行情 | 合成已授权源，无公开路径 | 合成日 D 08:42 Asia/Shanghai | 打开 |
-| synthetic-ir-none-1 | https://example.invalid/synthetic/ir-none-1 | 合成日 D 08:46 Asia/Shanghai | 打开直接页面 |
+| B quotes | Authorized source without public URL | D 08:42 Asia/Shanghai | Opened |
+| synthetic-ir-none-1 | https://example.invalid/synthetic/ir-none-1 | D 08:46 Asia/Shanghai | Direct page opened |
 
-## 用词核对
+## Wording check
 
-- 是否避免「无风险」：是
-- 「没有看到重大负面」是否限定了已查来源和截止时间：是
-- 是否把截止后才知道的内容写进了当时的结论：否
-- 是否出现下单或仓位：否
+- Avoided claims of safety: yes
+- Backfilled post-cutoff information: no
+- Orders or sizing: no
+- Adverse-news statement limited to checked sources and cutoff: yes

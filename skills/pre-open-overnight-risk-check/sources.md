@@ -1,58 +1,53 @@
-# 来源指南
+# Source guide
 
-供 [盘前隔夜风险检查](SKILL.md) 选用候选入口。这些名称和地址是检查时可以去打开的候选，不是本仓库已经实现的实时连接，也不是交易规则。
+These are candidate entry points for the [pre-open check](SKILL.md). They provide neither live connections nor trading rules. No live access test was performed when compiling this guide. Record actual access in each run without implying continuing availability.
 
-写入本版时没有对这些地址做实况抓取，因此这里没有访问状态。某一次检查如果打开了页面，把结果记在当次输出里，不要回写成「指南中的来源一直可用」。
+## How to use the list
 
-## 怎么用
+1. Prefer a licensed quote source that the caller can lawfully access and actually open. Record name and retrieval time.
+2. Otherwise search for a public page and open the direct quote or article URL.
+3. Search snippets, titles and caches help locate pages but cannot establish a current price.
+4. If access fails, you may try another candidate within the delivery window. At cutoff stop retries and report gaps. Missing, stale or conflicting core data require **check incomplete** (检查不完整) overall. Identify affected judgments and never infer safety.
+5. Never claim success for failed or unattempted access.
 
-1. 若调用方当次能够打开已授权的许可行情源，优先使用它，并写明来源名称与检索时间。
-2. 否则检索公开页面，然后打开报价或文章的直接地址。
-3. 搜索摘要、结果标题和缓存页只帮助找地址，不能当作最新价格。
-4. 直接页面打不开时，在交付窗口内可以换下一个候选。窗口结束就交付缺口，停止重试。核心数据因此缺失、过期或冲突时，总结论必须包含「检查不完整」，并列出受影响的判断。不得写成风险已经排除。
-5. 打开失败或未打开，都不要编造成功。
+Only include paid terminals such as Bloomberg if the caller already has lawful access. Do not bypass paywalls or use or distribute shared credentials.
 
-付费终端（包括彭博一类）只有在调用方本来就合法可用时才列入当次来源。不绕过付费墙，不使用或传播共享登录。
+## Candidate entry points
 
-## 候选入口
-
-| 候选 | 角色 | 地址 | 使用时的限制 |
+| Candidate | Role | Address | Limits |
 | --- | --- | --- | --- |
-| 调用方已授权的许可行情源 | 优先。仅当当次真能打开 | 由调用方指定，不预置 | 没有授权就不假设它存在 |
-| Nasdaq | 交易所页面，用于纳斯达克上市证券 | https://www.nasdaq.com/ | 须打开该证券的直接页面，并分清常规收盘、盘后和页面更新时间 |
-| Yahoo Finance | 第三方行情页，不是交易所官方源 | https://finance.yahoo.com/ | 不能写成交易所官方价格。摘要和缓存无效 |
-| 其他公开行情供应商 | 可追溯、当次能打开的第三方 | 不预置名单 | 由调用方写明名称和直接地址 |
-| 公司投资者关系或新闻室 | 公司自己的发布 | 从该公司官网进入 | 用首次发布时间。转载不代替公司原文 |
-| 深圳证券交易所 | 交易所原始安排与通知公告栏 | https://www.szse.cn/ | 必试候选。核对开市与休市，不用周一至周五代替 |
-| 上海证券交易所 | 交易所原始安排与通知公告栏 | https://www.sse.com.cn/ | 必试候选。同上 |
-| 北京证券交易所 | 北交所通知公告栏 | https://www.bse.cn/ | 每次必试的候选。打不开就记未取到，不能写成未见风险 |
-| 中国证监会 | 证监会通知公告栏 | https://www.csrc.gov.cn/ | 必试候选。正式规则即使方向偏正向也要回到原文 |
-| 巨潮资讯 | 上市公司法定披露的常见入口 | http://www.cninfo.com.cn/ | 公告以该入口的原文为准 |
-| 财联社 | 独立中文电讯，发现源 | https://www.cls.cn/ | 财联社、上证报、新华财经至少尝试一家。转载不算独立验证。重要结论回到官方原文 |
-| 上海证券报 | 独立中文电讯，发现源 | https://www.cnstock.com/ | 同上 |
-| 新华财经 | 独立中文电讯，发现源 | https://www.cnfin.com/ | 同上 |
-| 美国证券交易委员会 EDGAR | 监管原始文件 | https://www.sec.gov/edgar | 适用于有美国申报义务的名称。文件时间以文件本身为准 |
-| Reuters | 可追溯的主流通讯社报道 | https://www.reuters.com/ | 打开报道直接页。同一电讯的转载不另算独立来源 |
-| CNBC | 可追溯的主流财经报道 | https://www.cnbc.com/ | 同上。社交平台上的转贴不是这篇报道本身 |
+| Caller-authorized licensed provider | First choice when accessible | Supplied by caller | Never assume authorization |
+| Nasdaq | Exchange page for Nasdaq-listed securities | https://www.nasdaq.com/ | Open the security page and distinguish regular close, after hours and page update time |
+| Yahoo Finance | Third-party quotes | https://finance.yahoo.com/ | Never label as official exchange data. Reject snippets and caches |
+| Other public quote vendors | Traceable, accessible third parties | No fixed list | Caller identifies name and direct URL |
+| Issuer investor relations or newsroom | Company releases | Company website | Use first publication and the original release |
+| Shenzhen Stock Exchange (深交所) | Schedules and notices | https://www.szse.cn/ | Required. Verify actual trading days and closures, including weekday holidays |
+| Shanghai Stock Exchange (上交所) | Schedules and notices | https://www.sse.com.cn/ | Same requirement |
+| Beijing Stock Exchange (北交所) | Notice board | https://www.bse.cn/ | Attempt every time. If inaccessible, record unavailable without implying safety |
+| China Securities Regulatory Commission (证监会) | Notice board | https://www.csrc.gov.cn/ | Required. Verify originals even for favorable rules |
+| CNINFO (巨潮资讯) | Listed company statutory disclosures | http://www.cninfo.com.cn/ | Use original notice text |
+| Cailian Press (财联社) | Independent Chinese news discovery | https://www.cls.cn/ | Try at least one of 财联社, 上证报 or 新华财经. Reprints cannot corroborate. Verify important conclusions against official originals |
+| Shanghai Securities News (上海证券报 / 上证报) | Independent Chinese news discovery | https://www.cnstock.com/ | Same requirement |
+| Xinhua Finance (新华财经) | Independent Chinese news discovery | https://www.cnfin.com/ | Same requirement |
+| US SEC EDGAR | Original filings | https://www.sec.gov/edgar | For US reporting obligations. Use the filing's timestamp |
+| Reuters | Traceable wire reporting | https://www.reuters.com/ | Open the direct story. Syndication adds no independent source |
+| CNBC | Traceable financial reporting | https://www.cnbc.com/ | Same requirement. Open the article itself, beyond social reposts |
 
-其他留下作者、时间和原文链接的主流报道，可以在当次记录里追加。追加的是这一次打开的地址，不是新的默认名单。
+Other mainstream reports with author, timestamp and original link may be added to this run's record using the actual URL opened. Leave the default list unchanged. Social posts belong only in **Unverified leads** (未核实线索).
 
-社交帖不在上表之中。它们只能进入输出的「未核实线索」。
+## Independence
 
-## 什么算独立
+Two sites carrying one wire, notice or press release count once. Independent corroboration requires a separate original document or original reporting with its own sourcing.
 
-两个网站刊登同一篇电讯、同一份公告或同一则新闻稿，计为一条。独立印证要有另一份原始文件，或另一家自己采写并给出自己出处的报道。
+## Per-run access log
 
-## 当次访问记录要写的字段
+For each page or attempt, enter the following in the evidence index. This guide cannot prefill them.
 
-指南不代填这些字段。每次打开或尝试打开时，在输出的证据索引里写：
+- Candidate name and direct URL actually accessed.
+- Retrieval time in the original zone and Asia/Shanghai.
+- Outcome — opened, failed, snippet or cache only, or not attempted in the window.
+- On failure, which alternative was tried before cutoff or whether the gap was delivered.
 
-- 候选名称
-- 实际打开的直接地址
-- 检索时间（原始时区，并对照 Asia/Shanghai）
-- 结果：打开、失败、只看到摘要或缓存、未在窗口内尝试
-- 若失败：窗口内改用了哪一个候选，或决定交付缺口
+## Relationship to the discipline
 
-## 与纪律正文的关系
-
-[纪律正文](../../docs/strategy.md) 不收录外部买卖规则。本页的地址只用于核对日历、行情页面和原始新闻，不引入那些规则，也不把某一家媒体的栏目当成入场条件。
+The [discipline](../../docs/strategy.md) does not adopt external trading rules. Use these pages only for calendars, quotes and original news. A media section cannot become an entry criterion.

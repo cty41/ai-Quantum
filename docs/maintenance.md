@@ -1,42 +1,42 @@
-# 仓库维护
+# Repository maintenance
 
-支持的用法是在本仓库的完整克隆里阅读和修改。`skills/*/SKILL.md` 留在原位置；普通的 Cursor 或其他代理不会自动安装它们。[llms.txt](../llms.txt) 只做导航。不要把 `skills/` 复制到私人技能文件夹当作安装。文档变更见 [CHANGELOG.md](../CHANGELOG.md)。改完后运行 `python3 scripts/check_docs.py`。通过这次检查并不表示交易方法有效。
+Read and edit this repository in a complete clone. Keep `skills/*/SKILL.md` in place. Cursor and other agents do not install these files automatically. [llms.txt](../llms.txt) provides navigation only. Do not copy `skills/` into a private skills folder as an installation method. See the [changelog](../CHANGELOG.md) for documentation changes. Run `python3 scripts/check_docs.py` after editing. Passing this check does not validate trading performance.
 
-分析技能与数据适配分开。现在没有适配器，维护时也不要顺手加一个。
+Keep analysis skills separate from data adapters. No adapters are included. Do not add one during maintenance.
 
-## 原创环境里的私人副本
+## Private copies on the original host
 
-下表只描述原创宿主，不是克隆会得到的内容。克隆之后这些私人文件和例程都不存在。
+The following applies only to the original host. A clone includes none of its private files or routines.
 
-| 本仓库 | 原创环境中的私人副本 | 维护时注意 |
+| Repository | Private copy on original host | Maintenance notes |
 | --- | --- | --- |
-| `skills/liquidity-repair` | `liquidity-repair-trade-review` | 路径和名字不同。私人副本不属于本仓库。其他使用者以左列为准。不要为了对齐去改那个宿主 |
-| `skills/pre-open-overnight-risk-check` | 同名的私人副本 | 名字相同仍是另一份私人文件。不要把仓库版本说成那个宿主已经加载的一份 |
+| `skills/liquidity-repair` | `liquidity-repair-trade-review` | Names and paths differ. The private copy is outside this repository. Other users should follow the repository version. Leave the original host unchanged. |
+| `skills/pre-open-overnight-risk-check` | Private copy with the same name | The private file is separate. Do not claim the original host has loaded the repository version. |
 
-原创环境里另有三条私人例程，定义不在本仓库，克隆之后也不存在。不要把它们写成仓库里的任务。不导出、不关闭、不新增，也不要为了对齐去修改那个宿主。
+The original environment also has three private routines. Their definitions are absent from the repository and any clone. Never describe them as repository tasks. Do not export, disable, add or modify routines on that host for consistency.
 
-## 怎样扩展
+## Extending the repository
 
-优先改已有的技能或 `docs/` 下的说明。
+Prefer editing an existing skill or a guide under `docs/`.
 
-例外是 [短线观察对话原则](../skills/short-term-dialogue-principles/SKILL.md)：它只写对话怎么谈，不含字段、取数和判定。塞进任一观察技能会让两份各写一半，所以单独成一份。除此之外不为新的检查项另建技能。
+[Short-Term Dialogue Principles](../skills/short-term-dialogue-principles/SKILL.md) is a separate protocol for conversations. It excludes fields, data retrieval and judgments. Its own file keeps the protocol intact across both observation skills. Do not create another skill for each new check.
 
-- 新的检查字段：加进 `skills/liquidity-repair`，并在 [覆盖说明](../skills/liquidity-repair/coverage.md) 标明它是已确认读法、原始配方、后续扩展还是未解决。
-- 新的证据或成交分级：改 [证据约定](evidence-contract.md)、[交易记录](trade-record.md) 和 [复盘卡](templates/review.md)，观察技能只保留链接。已经写下的计划快照不回改；规则变化写成新版本。
-- 新的合成走查：放在 `docs/examples/synthetic/`，标明 `synthetic: true`，写上冻结 as-of 和预期的三问结论。不完整或不可执行的例子不要写成放行。
-- 新的单笔过程：放在 `docs/cases/`，标明自述或券商核验，并写明价位不是普遍门槛。
-- 取数：现在没有稳定脚本。以后若有只读适配，只做一份，供观察技能共用。不要为收盘、融资和均价各建一个技能或各装一个接口。
+- Add observation fields to `skills/liquidity-repair`. In [coverage](../skills/liquidity-repair/coverage.md), mark each as a confirmed interpretation, original procedure, later extension or unresolved choice.
+- For new evidence or execution grades, update the [evidence contract](evidence-contract.md), [trade record](trade-record.md) and [review card](templates/review.md). Keep only links in the observation skills. Preserve existing plan snapshots and version rule changes separately.
+- Place synthetic walkthroughs in `docs/examples/synthetic/` with `synthetic: true`, a frozen as-of time and expected answers to the three questions. Never approve an incomplete or unexecutable case.
+- Place individual trade histories in `docs/cases/`. Identify self-reports and broker verification, and explain that case prices do not set general thresholds.
+- There is no stable data retrieval script. If a read-only adapter becomes available later, share one across the observation skills. Avoid separate skills or interfaces for closing checks, margin data and average trade prices.
 
-未解决的近 20 日窗口、停牌、复权和十字星比例，保持未解决，直到当次配置写明选择。不要在维护时补一个看起来精确的默认倍数。数据最长龄期同样只由调用方填写。
+Leave the 20-day window, suspensions, price adjustments and doji ratios unresolved until specified in the current configuration. Never invent a precise default multiple during maintenance. Only the caller sets maximum data age.
 
-## 公开边界
+## Publication boundaries
 
-可以提交：纪律、空白模板、四份技能、合成例子、由本地账本聚合出的实盘记录（仅公开口径字段），以及单独授权的单笔过程。
+Eligible material includes the discipline, blank templates, four skills, synthetic examples, trade reports aggregated from the local ledger using only public fields, and individually authorized trade histories.
 
-不要提交：账户或券商标识、其他持仓、总资金或总市值、能反推总资金的占比、密钥、私人接收人、例程标识、本机路径、未压缩的原始拉取日志。填好的计划卡和复盘卡默认留在私人位置。已公开的单笔案例是例外，它本身也遵守上面的排除项。本地账本含股数、费用和金额，放在被忽略的 `private/` 目录，不要提交，也不要把它写成 Markdown 链接。
+Exclude account and broker identifiers, other holdings, total capital or total market value, percentages revealing total capital, keys, private recipients, routine IDs, local paths and uncompressed raw retrieval logs. Keep completed plan and review cards private by default. The published individual case is an exception to that default and still respects these exclusions. The local ledger contains share counts, fees and amounts. Keep it in the ignored `private/` directory. Never commit it or link to it in Markdown.
 
-本仓库不收录其他研究仓库的材料。
+Keep material from other research repositories out of this repository.
 
-## 示例钟点
+## Example times
 
-示例配置里的 08:30、09:00 和 15:15 只说明历史计划时点。它们不是原创环境那三条私人例程，也不是准时产出的保证。克隆不会按这些钟点创建任务。若要在任务配置里把收盘检查从「有形态才提醒」扩成「每日三只量能对照」，应写明这是 2026-11-13 起的后续扩展，而不是原始规则。该配置不在本仓库执行。
+The sample configuration times 08:30, 09:00 and 15:15 illustrate historical plans only. They reveal no definitions of the three private routines and guarantee no delivery time. Cloning creates no scheduled tasks. If a task configuration expands closing checks from pattern-only alerts to daily volume comparisons across three stocks, identify this as a later extension dating from 2026-11-13. The repository does not run that configuration.

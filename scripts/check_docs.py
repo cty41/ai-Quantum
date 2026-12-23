@@ -64,6 +64,49 @@ PLAN_FIELDS = (
     "费用口径",
     "融资利息口径",
 )
+# Retain legacy Chinese fixture values and canonicalize both languages before comparison.
+ENGLISH = {
+    "数据足够、仍新且口径一致": "data are sufficient, fresh, and consistent in basis",
+    "检查不完整": "check incomplete",
+    "结构尚可，可继续观察": "structure still supports continued observation",
+    "结构转弱": "structure has weakened",
+    "结构破坏": "structure has failed",
+    "本次未评估结构": "structure not assessed this check",
+    "尚不可上移保护参考": "cannot raise the protective reference yet",
+    "按现行规则可以执行所写计划": "the written plan is executable under current rules",
+    "计划按现行规则不可执行": "plan not executable under current rules",
+    "记录编号": "Record ID",
+    "持有窗口": "Holding window",
+    "价格假设": "Price hypothesis",
+    "证据截止": "Evidence cutoff",
+    "当前可卖数量": "Sellable quantity",
+    "保护参考": "Protective reference",
+    "未关闭缺口": "Open gaps",
+    "规则版本": "Rule version",
+    "来源 URL": "Source URL",
+    "检索时间": "Retrieved at",
+    "数据 as-of": "Data as-of",
+    "会话": "Session",
+    "单位": "Units",
+    "复权": "Adjustment",
+    "摘录": "Excerpt",
+    "适用板块": "Applicable board",
+    "交易规则来源": "Trading rule source",
+    "申报约束": "Order constraints",
+    "费用口径": "Fee basis",
+    "融资利息口径": "Financing interest basis",
+    "数据：": "Data:",
+    "结构：": "Structure:",
+    "执行：": "Execution:",
+    "总结论": "Overall",
+    "入场或观察": "Entry or observation",
+    "持有或退出": "Hold or exit",
+    "复盘": "Review",
+    "外部或隔夜事件观察": "External or overnight events",
+    "三个问题": "Three questions",
+    "必须在开盘卖出": "must sell at the open",
+}
+LEGACY = {value: key for key, value in ENGLISH.items()}
 README_ANCHORS = [
     "purpose",
     "naming",
@@ -79,6 +122,8 @@ README_ANCHORS = [
 LINK_RE = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
 FENCE_RE = re.compile(r"^```")
 PRIVACY_RES = (
+    re.compile(r"\b(?:account (?:number|id)|customer id)\s*[:=#]\s*\d{4,}", re.I),
+    re.compile(r"\b(?:total capital|portfolio value|portfolio weight)\s*[:=]\s*[$¥]?\d", re.I),
     re.compile(r"总资金[^\n]{0,16}[0-9]"),
     re.compile(r"总市值[^\n]{0,16}[0-9]"),
     re.compile(r"总持仓[^\n]{0,16}[0-9]"),
@@ -267,12 +312,13 @@ def visible_markdown(text: str) -> str:
 
 
 def iter_files(root: Path):
-    for path in root.rglob("*"):
-        if not path.is_file():
+    for path in root.iterdir():
+        if path.name in {".git", "__pycache__", ".agents", "private"} or path.is_symlink():
             continue
-        if any(part == ".git" or part == "__pycache__" for part in path.parts):
-            continue
-        yield path
+        if path.is_dir():
+            yield from iter_files(path)
+        elif path.is_file():
+            yield path
 
 
 def check_links(root: Path) -> list[str]:
@@ -304,8 +350,19 @@ def check_links(root: Path) -> list[str]:
     return problems
 
 
+SKILL_CUES = {
+    "liquidity-repair": ("liquidity repair", "流动性修复"),
+    "pre-open-overnight-risk-check": ("overnight risk", "盘前"),
+    "short-term-dialogue-principles": ("short-term", "短线"),
+    "live-trade-log": ("fills", "记一笔"),
+}
+
+
 def check_yaml_and_skills(root: Path) -> list[str]:
     problems = []
+    for skill in SKILL_CUES:
+        if not (root / "skills" / skill / "SKILL.md").is_file():
+            problems.append(f"missing skill: {skill}")
     for path in iter_files(root):
         if path.suffix.lower() in {".yaml", ".yml"}:
             try:
@@ -338,6 +395,10 @@ def check_yaml_and_skills(root: Path) -> list[str]:
             problems.append(
                 f"skill name {name!r} does not match directory {path.parent.name}"
             )
+        description = str(data.get("description", "")).lower()
+        for cue in SKILL_CUES.get(path.parent.name, ()):
+            if cue not in description:
+                problems.append(f"{path.parent.name} description missing cue {cue}")
         linked_docs = False
         body = visible_markdown(path.read_text(encoding="utf-8"))
         for match in LINK_RE.finditer(body):
@@ -356,16 +417,16 @@ def check_yaml_and_skills(root: Path) -> list[str]:
     return problems
 
 
-def last_labeled(body: str, label: str) -> str | None:
-    found = None
-    prefix = label
+def labeled_values(body: str, *labels: str) -> list[str]:
+    values = []
     for line in body.splitlines():
-        text = line.strip()
-        if text.startswith("- "):
-            text = text[2:].strip()
-        if text.startswith(prefix):
-            found = text.split("：", 1)[1].strip()
-    return found
+        text = line.strip().removeprefix("- ").strip()
+        for label in labels:
+            if text.startswith(label):
+                value = text[len(label):].strip()
+                values.append(LEGACY.get(value, value))
+                break
+    return values
 
 
 def check_fixtures(root: Path) -> list[str]:
@@ -388,18 +449,33 @@ def check_fixtures(root: Path) -> list[str]:
             continue
         problems.extend(fixture_problems(path.name, data, body))
     acceptance = root / "skills" / "pre-open-overnight-risk-check" / "examples" / "acceptance"
-    if acceptance.is_dir():
-        for path in sorted(acceptance.glob("*.md")):
-            text = path.read_text(encoding="utf-8")
-            try:
-                data, _body = frontmatter(text)
-            except Exception as exc:  # noqa: BLE001
-                problems.append(f"acceptance frontmatter did not parse: {path.name}: {exc}")
+    if len(list(acceptance.glob("*.md"))) < 8:
+        problems.append("expected at least 8 pre-open cases")
+    for path in sorted(acceptance.glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        try:
+            data, body = frontmatter(text)
+        except Exception as exc:  # noqa: BLE001
+            problems.append(f"acceptance frontmatter did not parse: {path.name}: {exc}")
+            continue
+        if data is None:
+            problems.append(f"{path.name} missing acceptance markers")
+            continue
+        if data.get("synthetic") is not True or data.get("real_quotes") is not False or data.get("real_news") is not False:
+            problems.append(f"acceptance markers are wrong: {path.name}")
+        for key, required in (("must_contain", True), ("must_not_contain", False)):
+            phrases = data.get(key)
+            if not isinstance(phrases, list) or not phrases or not all(isinstance(x, str) for x in phrases):
+                problems.append(f"{path.name} invalid {key}")
                 continue
-            if data is None:
-                continue
-            if data.get("synthetic") is not True or data.get("real_quotes") is not False or data.get("real_news") is not False:
-                problems.append(f"acceptance markers are wrong: {path.name}")
+            for phrase in phrases:
+                if (phrase in body) != required:
+                    problems.append(f"{path.name} violates {key}: {phrase}")
+        status = data.get("expects_status")
+        expected = {"完整": "complete", "检查不完整": "check incomplete"}.get(str(status))
+        conclusions = labeled_values(body, "Conclusion:", "结论：")
+        if not expected or conclusions not in ([status], [f"{expected} ({status})"]):
+            problems.append(f"{path.name} inconsistent pre-open conclusion")
     return problems
 
 
@@ -422,6 +498,14 @@ def fixture_problems(name: str, data: dict, body: str) -> list[str]:
         return problems
     if data["synthetic"] is not True or data["real_quotes"] is not False or data["real_news"] is not False:
         problems.append(f"{name} markers must be synthetic true and real quotes/news false")
+    data = dict(data)
+    for key in ("expects_data", "expects_structure", "expects_execution", "expects_overall"):
+        value = data[key]
+        if not isinstance(value, str):
+            return problems + [f"{name} invalid label for {key}"]
+        data[key] = LEGACY.get(value, value)
+    if data["expects_overall"] not in ALLOWED_STRUCTURE | ALLOWED_EXECUTION:
+        problems.append(f"{name} overall label is not allowed")
     if data["expects_data"] not in ALLOWED_DATA:
         problems.append(f"{name} data label is not allowed: {data['expects_data']!r}")
     if data["expects_structure"] not in ALLOWED_STRUCTURE:
@@ -429,28 +513,28 @@ def fixture_problems(name: str, data: dict, body: str) -> list[str]:
     if data["expects_execution"] not in ALLOWED_EXECUTION:
         problems.append(f"{name} execution label is not allowed: {data['expects_execution']!r}")
     pairs = (
-        ("数据结论：", "expects_data"),
-        ("结构结论：", "expects_structure"),
-        ("执行结论：", "expects_execution"),
-        ("总结论：", "expects_overall"),
+        ("数据结论：", "Data:", "expects_data", ALLOWED_DATA),
+        ("结构结论：", "Structure:", "expects_structure", ALLOWED_STRUCTURE),
+        ("执行结论：", "Execution:", "expects_execution", ALLOWED_EXECUTION),
+        ("总结论：", "Overall:", "expects_overall", ALLOWED_STRUCTURE | ALLOWED_EXECUTION),
     )
-    for label, key in pairs:
-        got = last_labeled(body, label)
-        if got != data[key]:
-            problems.append(f"{name} {label} is {got!r}, header says {data[key]!r}")
-    incomplete = (
-        data["expects_data"] == "检查不完整"
-        or data["expects_execution"] in {"检查不完整", "计划按现行规则不可执行"}
-        or data["expects_overall"] in {"检查不完整", "计划按现行规则不可执行"}
-    )
-    if incomplete and data["expects_overall"] in PASS_OVERALL:
-        problems.append(f"{name} is incomplete or unexecutable but its overall label is a pass")
-    if incomplete and "总结论：结构尚可，可继续观察" in body:
-        problems.append(f"{name} incomplete text still has a structure-ok overall line")
-    if incomplete and "总结论：按现行规则可以执行所写计划" in body:
-        problems.append(f"{name} incomplete text still has an executable overall line")
-    if data["expects_overall"] == "结构尚可，可继续观察" and "不是风险已经排除" not in body:
-        problems.append(f"{name} structure-ok overall does not say risk has not been ruled out")
+    for label, english, key, allowed in pairs:
+        values = labeled_values(body, label, english)
+        if any(value not in allowed for value in values):
+            problems.append(f"{name} unknown {english} label")
+        if not values or values[-1] != data[key]:
+            problems.append(f"{name} {english} missing or inconsistent with {key}")
+    overall = labeled_values(body, "总结论：", "Overall:")
+    incomplete = "检查不完整" in (data["expects_data"], data["expects_execution"])
+    if incomplete and data["expects_overall"] != "检查不完整":
+        problems.append(f"{name} incomplete check requires check incomplete overall")
+    blocked = incomplete or data["expects_execution"] == "计划按现行规则不可执行"
+    if blocked or data["expects_overall"] in {"检查不完整", "计划按现行规则不可执行"}:
+        if PASS_OVERALL.intersection(overall + [data["expects_overall"]]):
+            problems.append(f"{name} is incomplete or unexecutable but claims a pass")
+    if data["expects_overall"] == "结构尚可，可继续观察":
+        if "不是风险已经排除" not in body and "risk has not been ruled out" not in body.lower():
+            problems.append(f"{name} structure-ok overall does not say risk has not been ruled out")
     return problems
 
 
@@ -479,9 +563,12 @@ def check_required_phrases(root: Path) -> list[str]:
             problems.append(f"missing required page {rel}")
             continue
         text = path.read_text(encoding="utf-8")
+        if rel.endswith("pre-open-overnight-risk-check/output-template.md"):
+            if "Never infer that the holder must sell at the open" not in text:
+                problems.append(f"{rel} missing prohibition on automatic sale")
         for phrase in phrases:
-            if phrase not in text:
-                problems.append(f"{rel} does not state required field or label {phrase}")
+            if ENGLISH[phrase] not in text:
+                problems.append(f"{rel} does not state required field or label {ENGLISH[phrase]}")
     return problems
 
 
@@ -549,16 +636,26 @@ def check_privacy(root: Path) -> list[str]:
 
 def check_bilingual(root: Path) -> list[str]:
     problems = []
-    zh = root / "README.md"
-    en = root / "README.en.md"
+    zh = root / "README.zh-CN.md"
+    en = root / "README.md"
     if not zh.exists() or not en.exists():
-        return ["README.md and README.en.md are both required"]
+        return ["README.zh-CN.md and README.md are both required"]
     zh_text = zh.read_text(encoding="utf-8")
     en_text = en.read_text(encoding="utf-8")
     zh_anchors = re.findall(r'<a id="([^"]+)"></a>', zh_text)
     en_anchors = re.findall(r'<a id="([^"]+)"></a>', en_text)
     if zh_anchors != en_anchors or zh_anchors != README_ANCHORS:
         problems.append(f"README anchors differ: {zh_anchors} vs {en_anchors}")
+    legacy = root / "README.en.md"
+    legacy_text = legacy.read_text(encoding="utf-8") if legacy.is_file() else ""
+    if any(
+        f'<a id="{anchor}"></a>' not in legacy_text
+        or f"(README.md#{anchor})" not in legacy_text
+        for anchor in README_ANCHORS
+    ):
+        problems.append("README.en.md must retain legacy section links")
+    if "(README.zh-CN.md)" not in en_text or "(README.md)" not in zh_text:
+        problems.append("missing README language switch")
     zh_need = (
         "MIT",
         "Frank Cheng",
@@ -581,10 +678,10 @@ def check_bilingual(root: Path) -> list[str]:
     )
     for phrase in zh_need:
         if phrase not in zh_text:
-            problems.append(f"README.md is missing {phrase}")
+            problems.append(f"README.zh-CN.md is missing {phrase}")
     for phrase in en_need:
         if phrase not in en_text:
-            problems.append(f"README.en.md is missing {phrase}")
+            problems.append(f"README.md is missing {phrase}")
     agents = (root / "AGENTS.md").read_text(encoding="utf-8") if (root / "AGENTS.md").exists() else ""
     llms = (root / "llms.txt").read_text(encoding="utf-8") if (root / "llms.txt").exists() else ""
     for label, text in (("AGENTS.md", agents), ("llms.txt", llms)):
@@ -602,7 +699,7 @@ def check_bilingual(root: Path) -> list[str]:
     if changelog.exists() and "## 2026-11-14.3" not in changelog.read_text(encoding="utf-8"):
         problems.append("CHANGELOG.md has no 2026-11-14.3 section")
     strategy = root / "docs" / "strategy.md"
-    if strategy.exists() and "版本：2026-11-27" not in strategy.read_text(encoding="utf-8"):
+    if not strategy.exists() or "Version: 2026-11-27" not in strategy.read_text(encoding="utf-8"):
         problems.append("docs/strategy.md version is not 2026-11-27")
     if changelog.exists() and "## 2026-11-23.1" not in changelog.read_text(encoding="utf-8"):
         problems.append("CHANGELOG.md has no 2026-11-23.1 section")

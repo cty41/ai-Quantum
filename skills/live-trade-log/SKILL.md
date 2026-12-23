@@ -1,16 +1,16 @@
 ---
 name: live-trade-log
-description: "记录已经发生的 A 股成交，维护本地账本，生成统一月度流水及分策略统计。"
+description: "Log confirmed A-share fills, maintain the local ledger and generate one monthly journal with per-strategy statistics (实盘记录、记一笔、更新实盘、成交汇总、逐笔成交、部分卖出、买卖配对)."
 ---
 
-# 实盘记录
+# Live trade log
 
-用户要求「记一笔」「更新实盘」或提供确认成交的券商汇总时，使用同一个入口。字段、命令和月报索引见[实盘流水](../../docs/live-log/README.md)。
+Reply in the user's language unless they request another language. For Chinese requests, retain the journal terms 待分类 (pending classification), 待配对 (pending pairing) and 检查不完整 (check incomplete). Keep command values unchanged. Use this entry point for requests to log a trade, update the journal or process a confirmed broker summary. See the [trade journal](../../docs/live-log/README.md) for fields, commands and monthly reports.
 
-1. 核对成交日期、证券、方向、成交价及来源粒度。对已确认成交，直接按证据入账；只有计划或挂单时先确认。逐笔使用稳定成交编号，日汇总使用稳定的日期、证券、方向和来源编号，重试沿用原编号。
-2. 标注短线、中长线或待分类。策略未知、权重缺失均可先记录。明确归属后用 classify 更新原行。融资买入写明交易方式，持有策略依使用者说明。
-3. 卖出归属不明时保留待配对行。使用者指定对应买入及数量后执行 pair。旧账本的已配买卖关系继续有效。收到汇总对应的逐笔数据时核对后执行 replace，只计算一次成交额。
-4. 从本地账本用 report --month 生成当月完整流水，核对买卖金额覆盖、待核项和各策略已平回合。确认公开范围后更新同一月份的页面。公开股数及金额须有相应授权，历史记录保持原披露范围；原始截图、账户资料、账本和费用明细保留在本地。
-5. 提交前执行仓库文档检查和实盘回归。公开或推送以用户授权为准。程序只处理已经发生的成交。
+1. Verify trade date, security, side, execution price and source granularity. Record confirmed fills directly from the evidence. For plans or open orders, confirm execution first. Use `summary` only when individual executions are unavailable. Use a stable execution ID per fill and a stable ID based on date, security, side and source for daily summaries. Reuse IDs on retry.
+2. Mark the strategy as short-term, medium/long-term or pending. Record fills even if strategy or weight is unknown. Use `classify` on the original row once the strategy is specified. Identify a margin purchase by its financing method and use the user's stated holding strategy.
+3. Keep sales with unclear allocation pending. Run `pair` once the user identifies the purchases and quantities. Preserve existing ledger pairings. When itemized fills arrive for a summary, reconcile them before using `replace`. Count turnover once.
+4. Generate the full monthly journal from the local ledger with `report --month`. Check buy and sell amount coverage, unresolved items and fully closed round trips by strategy. Confirm publication scope before updating the same monthly page. Publish shares and amounts only with authorization. Retain historical disclosure limits. Keep original screenshots, account data, the ledger and fee details local.
+5. Run repository documentation checks and live-log regression tests before committing. Publish or push only with user authorization. The program processes completed trades only.
 
-旧命令示例：[买入](examples/01-record-buy.md)、[部分卖出](examples/02-partial-sell.md)、[费用不全](examples/03-missing-fees.md)。
+Legacy command examples cover [a purchase](examples/01-record-buy.md), [a partial sale](examples/02-partial-sell.md) and [missing fees](examples/03-missing-fees.md).

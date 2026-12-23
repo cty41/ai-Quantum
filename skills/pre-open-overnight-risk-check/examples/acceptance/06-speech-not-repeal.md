@@ -15,42 +15,43 @@ must_not_contain:
   - 文号
 ---
 
-# 合成示例 06：发言不写成规则已废止或已复职
+# Synthetic example 06 — Remarks, rule status and appointments
 
-本页的发言、规则和职务都是合成的，不是真人、真实采访或真实任免。首次公开时间是合成时间。
+All times, quotes, people, rules, sources and events here are fictional (合成). This example is neither market data nor news.
 
-- 技能：`pre-open-overnight-risk-check`
-- 记录版本：synthetic-06
-- 原交易假设：合成假设：一条已生效的合成出口限制仍在，相关岗位没有合成人事变动
-- 当次观察名单：合成标的甲（本地市场）
-- 调用方截止时间：合成日 D 09:10 Asia/Shanghai
-- 实际交付时间：合成日 D 09:04 Asia/Shanghai
-- 回溯窗口：合成日 D-1 本地收盘至合成日 D 09:10 Asia/Shanghai
-- 结论：完整
+- Skill: `pre-open-overnight-risk-check`
+- Record version: synthetic-06
+- Original hypothesis: An export restriction remains effective and no personnel change has occurred in the relevant role.
+- Display zone: Asia/Shanghai
+- Caller cutoff: D 09:10 Asia/Shanghai
+- Actual delivery: D 09:04 Asia/Shanghai
+- Watchlist: local subject A
+- Lookback: D-1 local close to D 09:10 Asia/Shanghai
+- Conclusion: complete (完整)
 
-## 必试渠道覆盖审计
+## Required coverage audit
 
-九项必试渠道在本合成例里都标成已取到。发言来自合成逐字稿 `https://example.invalid/synthetic/transcript-6`，检索于合成日 D 08:52 Asia/Shanghai。北交所合成公告栏同样已打开，窗口内没有相关合成规则。
+All nine channels obtained. The transcript `https://example.invalid/synthetic/transcript-6` was retrieved D 08:52 Asia/Shanghai. The Beijing board was opened and contained no relevant rule in the window.
 
-## 事实
+## Facts (事实)
 
-合成逐字稿首次公开于合成日 D-1 21:00 Asia/Shanghai，早于本次截止，晚于上一本地收盘，因此留在本次窗口。
+The transcript first became public on D-1 at 21:00 Asia/Shanghai, after the previous local close and before cutoff. Include it in this window.
 
-合成原话是：「我们希望相关方保持沟通。」语境是一场合成记者会的问答，不是一份新的正式规则。页面没有写废止、恢复或任职。
+The fictional press conference Q&A reads “我们希望相关方保持沟通。” (“We hope the parties involved will stay in touch.”) This is a remark. The page records no formal change, repeal, restoration or appointment.
 
-同一窗口里，合成规则页 `https://example.invalid/synthetic/rule-still-6` 仍写着那条出口限制继续有效。没有合成任免页。
+During the same window, `https://example.invalid/synthetic/rule-still-6` still showed the export restriction in effect. No appointment notice was available.
 
-## 未核实线索
+## Unverified leads (未核实线索)
 
-无。
+None.
 
-## 含义
+## Implications (含义)
 
-- 证据层级：官方逐字稿上的原话，加上仍有效的合成规则页。
-- 行业需求：中性。口头缓和不是废止规则。
-- 重大风险：中性。人物支持不是复职。
-- 卖压、资金条件：本次未评估。
+- Evidence: direct words from an official transcript plus the effective rule page.
+- Industry demand: neutral. Softer rhetoric does not repeal a rule (口头缓和不是废止规则).
+- Material risk: neutral. An endorsement does not reinstate an individual (人物支持不是复职).
+- Selling pressure and funding conditions: not assessed.
 
-## 缺口
+## Gaps
 
-无。截止前已公开的这句合成原话已经记下，没有改写成规则状态或职务状态。
+None. Record the pre-cutoff quotation without inferring any change in rule or employment status.

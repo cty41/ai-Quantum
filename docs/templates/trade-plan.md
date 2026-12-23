@@ -1,109 +1,111 @@
-# 交易计划卡
+# Trade plan card
 
-空白模板。每次观察或已有仓位的保护，另抄一份填写。具体证券、同行、价位、周期、日期、仓位和金额只属于这一次，不写回 [纪律正文](../strategy.md)。
+Copy this blank template for each observation or existing position that needs protection. Keep securities, peers, levels, intervals, dates, exposure and amounts specific to this case. Do not add them to the [strategy](../strategy.md).
 
-本卡一旦作为某个规则版本的快照写下，就不再修改。后来的规则变化另写新版本。每次检查把证据和三个问题追加到 [交易记录](../trade-record.md)，不回头改本卡。三个问题不在本卡上并成一次通过或失败。
+Freeze the completed card as a snapshot of the applicable rule version. Record later rule changes in a new version. Append evidence and the three separate answers to the [trade record](../trade-record.md) at every check. Never rewrite this card or combine all three questions into one pass or fail.
 
-本仓库公开可见。填好的卡片不要提交到这个仓库。不要在卡片里写账户身份、密钥或私人通知地址。本模板不授权下单或加仓。保护参考不是保证成交的价格，也不是必须守到才可以考虑退出的价位。
+This repository is public. Do not commit completed cards or include account identities, keys or private notification addresses. This template grants no authority to place orders or increase exposure. A protective reference guarantees no fill. Exit can be considered before price reaches it.
 
-- 计划版本：
-- 填写日期：
-- 持有窗口（数个交易日至数周）：
-- 数日到数周的交易假设：
-- 与假设分开的当日执行信号：
-- 有限复核时点：
-- 时间退出：
-- 反证：
-- 本次用途：观察 / 已有仓位的保护参考 / 其他（写明）
-- 证券及市场：
-- 适用板块：未知 / 写明。未知不要编造涨跌幅限制
-- 交易规则来源：调用方写下的页面或规则文本。未核验就写「未核验」
-- 当前可卖数量：未知 / 数量
-- 申报约束：最小申报单位、板块涨跌幅限制、价格最小变动。未填的保持未填
-- 费用口径：未知则不要编造佣金或印花税
-- 融资利息口径：未融资写「无」，未确认写「未确认」，不要编造利率
-- 是否融资：是 / 否（只记是否，不记账户）
-- 计划仓位：
-- 实际成本：
-- 风险预算：更有耐心不扩大这一栏。结构更宽时优先写更小的计划仓位，不把保护参考临时下移，也不写摊低成本
-- 交易限制：
-- 同行：
-- 采样周期：
-- 计划使用的行情时间与交易时段：
-- 监控开始：
-- 监控结束：
-- 午休与非交易日如何处理：
-- 结束条件：
-- 复权口径：
-- 数量单位（股或手）：
-- 金额单位与币种：
-- 数据来源：
-- 记录存放处（不含密钥）：
-- 提醒方式（不含私人地址或密钥）：
+- Plan version:
+- Date prepared:
+- Holding window (several trading days to several weeks):
+- Hypothesis for that window:
+- Intraday execution signal, separate from the hypothesis:
+- Limited set of review times:
+- Time exit:
+- Disconfirming evidence:
+- Purpose — observation / protective reference for an existing position / other (specify)
+- Security and market:
+- Applicable board — unknown / specify. Never invent price limits for an unknown board.
+- Trading rule source — page or rule text supplied by the caller. Mark “unverified” until checked.
+- Sellable quantity — unknown / current amount
+- Order constraints — minimum order unit, board price limits, price tick. Leave unspecified fields blank.
+- Fee basis — never invent commission or stamp duty.
+- Financing interest basis — write “none” if unfinanced or “unconfirmed” if uncertain. Never invent rates.
+- Margin financing — yes / no. Omit account details.
+- Planned position:
+- Actual cost:
+- Risk budget — more patience never increases this budget. Favor a smaller planned position for a wider structure. Do not lower the protective reference on the fly or plan to average down.
+- Trading restrictions:
+- Peers:
+- Sampling interval:
+- Planned quote time and trading session:
+- Monitoring start:
+- Monitoring end:
+- Handling of lunch breaks and non-trading days:
+- Stop conditions:
+- Price adjustment basis:
+- Quantity unit (shares or lots):
+- Amount unit and currency:
+- Data sources:
+- Record location (no keys):
+- Alert method (no private addresses or keys):
 
-## 数据核验
+## Data verification
 
-填写时核对代码、交易日、行情时间、交易时段和报价延迟。常规收盘、盘后、隔夜和现货休市报价分开。确认只使用已经完成的 K 线。若行情缺失、过期或冲突，或本次判断要用的计算口径仍未解决，当次总结论必须包含「检查不完整」，并列出受影响的判断。不得写成风险已经排除。
+Check the symbol, trading date, quote time, session and delay. Separate regular closes, after-hours, overnight and cash-market-closed quotes. Use completed bars only. For missing, stale or conflicting quotes or an unresolved calculation basis needed for this judgment, include “check incomplete” (检查不完整) in the overall conclusion and list affected judgments. Never claim risk has been ruled out.
 
-- 行情时间：
-- 交易时段：
-- 报价是否延迟：
-- 已完成 K 线截至：
-- 缺项或来源分歧：
-- 未获得、因而不声称看到的数据（分钟路径、买卖盘、资金流等）：
+- Quote time:
+- Trading session:
+- Delayed quotes:
+- Completed bars through:
+- Missing items or source disagreements:
+- Unavailable data that cannot be claimed as observed (minute path, order book, fund flows, etc.):
 
-## 区域与同业
+## Zones and peers
 
-区域写明日期依据。已回补的缺口不作为「缺口必补」的理由。历史交易区不写成精确筹码峰。
+Give dated evidence for zones. A filled gap cannot establish that gaps always fill. Historical trading areas do not identify precise peaks in the distribution of holdings.
 
-- 候选承接区（价位与日期依据）：
-- 候选阻力区（价位与日期依据）：
-- 缺口及是否已经回补：
-- 急跌前成交密集区或破位平台（候选修复终点，不是必达目标）：
-- 卖压观察（融资净偿还只作为 T+1 滞后佐证。余额不必到零。绝对余额与占流通市值的比例分开。比例不是账户杠杆、担保品比例或强平压力。历史分位不是见底概率。本金净减少不是偿还周转、卖出所得或强平。买入或偿还变低可以是压力减轻，也可以是需求偏弱。用到趋势时写下大约一至两年里实际翻到的页数和覆盖日期，覆盖不明则该项为「检查不完整」）：
-- 承接观察（回落缩量、低点是否下移、是否重新突破反弹高点、同业是否稳住）：
-- 个股、同行、指数在同一区间的方向与相对表现：
-- 近端阻力：
+- Candidate support zone (levels and dates):
+- Candidate resistance zone (levels and dates):
+- Gaps and fill status:
+- Heavy trading area before the sharp decline or broken base (possible recovery endpoint without a guarantee):
+- Selling pressure — treat net margin repayment as T+1 lagging evidence only. Balances need not reach zero. Separate the absolute balance from its ratio to free-float market capitalization. This ratio cannot measure account leverage, collateral coverage or liquidation pressure. Historical percentile gives no probability of a bottom. A net decline in principal cannot establish repayment turnover, sale proceeds or forced selling. Lower purchases or repayments may reflect easing pressure or weaker demand. For a trend over roughly one to two years, record the number of pages actually reviewed and dates covered. If coverage is unclear, mark this item “check incomplete” (检查不完整).
+- Buying support — check lighter volume on pullbacks, whether lows move lower, whether price breaks above the rebound high again and whether peers stabilize.
+- Direction and relative performance of the stock, peers and index over the same interval:
+- Nearby resistance:
 
-## 入场、持有、退出（分开写）
+## Entry, holding and exit
 
-- 新买入的入场触发（若本次不评估新买入，写「本次不评估」）：
-- 已有仓位继续持有的条件：
-- 失效依据：
-- 候选目标（需要盘面支持，不是收益承诺）：
-- 时间退出：改变窗口或结束时间时另起一版，并由使用者批准。技能更新不改本卡快照，也不改正在运行的查看
-- 可成交限制（整手、涨跌停、T+1、跳空、最小单位能否拆分）：板块涨跌幅或最小申报单位未填时，卖出可行性为「检查不完整」，不得写成按现行规则可以执行
-- 预期会计入的成本（滑点、税费、融资利息）：
-- 无法成交时如何处理：
+Assess each separately.
 
-## 保护参考
+- New entry trigger (write “not assessed this time” if out of scope):
+- Conditions for holding an existing position:
+- Invalidation evidence:
+- Candidate target (requires market support and carries no return promise):
+- Time exit — changing the window or end time requires a new version and user approval. Skill updates leave this snapshot and ongoing checks unchanged.
+- Execution limits — whole lots, price limits, T+1, gaps and whether minimum units can be split. If board price limits or minimum order units are missing, mark sale feasibility “check incomplete” (检查不完整). Do not claim execution is possible under current rules.
+- Expected costs (slippage, taxes, fees and financing interest):
+- Response if execution is impossible:
 
-上移保护参考的条件：事先写明结构确认方法；只有确认出更高的有效回踩低点之后才上移。不把每根 K 线的最低点机械上移，也不为容忍亏损而下移。
+## Protective reference
 
-- 初始保护参考：
-- 结构确认方法：
-- 当前状态：首次基线 / 结构尚可 / 承接转弱 / 结构破坏 / 数据不足
+Specify the structural confirmation method in advance. Raise the reference only after confirming a higher valid pullback low. Never follow every bar low mechanically or lower the reference to tolerate losses.
 
-保护参考若更新，逐次追加一行：
+- Initial protective reference:
+- Structural confirmation method:
+- Current state — initial baseline / structure acceptable / weakening support / broken structure / insufficient data
 
-| 证据时间 | 旧值 | 新值 | 依据 |
+Append a row for each update.
+
+| Evidence time | Old value | New value | Basis |
 | --- | --- | --- | --- |
 |  |  |  |  |
 
-## 本次采用哪套检查
+## Selected checks
 
-配方说明见 [流动性修复技能](../../skills/liquidity-repair/SKILL.md)。未写明的选择保持未解决，不要临时补一个倍数。
+See the [liquidity repair skill](../../skills/liquidity-repair/SKILL.md). Keep unspecified choices unresolved. Never improvise a multiple.
 
-- 收盘形态提醒：做单股 / 本次不做
-- 每日三只收盘量能对照：做 / 本次不做。这是后续扩展，不是已部署程序
-- 近 20 日均量：未解决 / 本次选定（是否含当日、停牌计 0 还是跳过、复权口径）
-- 十字星比例：未使用 / 本次写明的比例（仍未验证）
-- 早盘融资计划时点与容差：
-- 同业窗口：5 分钟 / 15 分钟 / 其他
-- 创业板指：对照 / 本次不对照
+- Closing pattern alert — single stock / skip
+- Daily three-stock closing volume comparison — use / skip. This later extension has no deployed program.
+- Average volume over the last 20 days — unresolved / specify whether today counts, whether suspensions count as zero or are skipped, and the adjustment basis
+- Doji ratio — unused / specify the unvalidated ratio for this case
+- Planned morning margin check time and tolerance:
+- Peer window — 5 minutes / 15 minutes / other
+- ChiNext Index — compare / skip
 
-## 本次明确不使用的未验证参数
+## Unvalidated parameters excluded by default
 
-下面这些若出现在讨论里，只作为未验证示例，不作为本张卡片的默认规则：连续两根 5 分钟 K 线确认、固定 2R 或 3R、单一价格位、固定每 5 分钟检查、突破后必须回踩才算确认。
+Treat the following only as unvalidated illustrations when discussed. They include confirmation by two consecutive five-minute bars, fixed 2R or 3R, a single price level, fixed five-minute checks and requiring a pullback after a breakout for confirmation.
 
-- 本次是否把其中任何一项当作规则：否 / 若是，写明它仍未经验证
+- Adopt any of these as a rule this time? No / if yes, state that it remains unvalidated.

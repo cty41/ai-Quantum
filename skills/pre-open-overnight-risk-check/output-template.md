@@ -1,159 +1,160 @@
-# 盘前隔夜风险检查记录
+# Pre-open overnight risk record
 
-空白模板，配合 [SKILL.md](SKILL.md) 使用。事实、推断和缺口的分法见 [证据约定](../../docs/evidence-contract.md)。括号里的说明不要留在正式记录中。正式记录不写私人仓位、成交、账户、密钥、私人接收地址或本机路径。
+Use with [the skill](SKILL.md) and [evidence contract](../../docs/evidence-contract.md). Remove instructional text in parentheses from the final record. Keep private positions, fills, accounts, keys, delivery addresses and local paths out. For Chinese requests use the Chinese labels below and write the body in Chinese.
 
-- 调用方给出的数据最长龄期：未填写 / 本次填写。未填写、超龄、缺失、冲突，或所需口径未解决时，相关行情不能写成已确认。总结论必须包含「检查不完整」，并列出受影响的判断。不得写成风险已经排除。
+- Maximum data age supplied by caller (数据最长龄期): unspecified / value for this run. If unspecified, exceeded, missing, conflicting or on an unresolved basis, do not confirm the affected quote. Include **check incomplete** (检查不完整) in the overall conclusion and list affected judgments. Never imply safety.
+- Skill (技能): `pre-open-overnight-risk-check`
+- Record version (记录版本):
+- Holding window (持有窗口):
+- Original trading hypothesis (原交易假设):
+- Watchlist (当次观察名单):
+- Display time zone (显示对照): Asia/Shanghai
+- Caller cutoff (调用方截止时间, original zone / Asia/Shanghai):
+- Actual delivery (实际交付时间, original zone / Asia/Shanghai):
+- Nominal start (名义开始时间, if supplied, no proof of completion):
 
-- 技能：`pre-open-overnight-risk-check`
-- 记录版本：
-- 持有窗口：
-- 原交易假设：
-- 当次观察名单：
-- 显示对照：Asia/Shanghai
-- 调用方截止时间（原始时区 / Asia/Shanghai）：
-- 实际交付时间（原始时区 / Asia/Shanghai）：
-- 名义开始时间（若调用方提供；这不是完成证明）：
+## Shared fields (共享字段)
 
-## 共享字段
+Match the [trade record](../../docs/trade-record.md). Write “not applicable” (不适用) where appropriate.
 
-与 [交易记录](../../docs/trade-record.md) 相同。不适用写「不适用」。
+- Record ID (记录编号):
+- Rule version (规则版本):
+- Holding window (持有窗口):
+- Price hypothesis (价格假设):
+- Evidence cutoff (证据截止, as of, original zone / Asia/Shanghai):
+- Sellable quantity (当前可卖数量):
+- Protective reference and rationale (保护参考及其依据): unset / current value. No fill guarantee or requirement to wait for that price before considering an exit.
+- Open gaps (未关闭缺口): blocking / nonblocking
 
-- 记录编号：
-- 规则版本：
-- 持有窗口：
-- 价格假设：
-- 证据截止（as-of，原始时区 / Asia/Shanghai）：
-- 当前可卖数量：
-- 保护参考及其依据：尚未建立 / 当前值。它不是保证成交的价格，也不是必须守到才可以考虑退出的价位
-- 未关闭缺口：阻断性 / 非阻断
+## Three questions (三个问题)
 
-## 三个问题
+- Data: data are sufficient, fresh, and consistent in basis (数据：数据足够、仍新且口径一致) / check incomplete (检查不完整)
+- Structure: structure still supports continued observation (结构：结构尚可，可继续观察) / structure has weakened (结构转弱) / structure has failed (结构破坏) / structure not assessed this check (本次未评估结构) / cannot raise the protective reference yet (尚不可上移保护参考)
+- Execution: the written plan is executable under current rules (执行：按现行规则可以执行所写计划) / plan not executable under current rules (计划按现行规则不可执行) / check incomplete (检查不完整)
+- Overall conclusion (总结论):
 
-- 数据：数据足够、仍新且口径一致 / 检查不完整
-- 结构：结构尚可，可继续观察 / 结构转弱 / 结构破坏 / 本次未评估结构 / 尚不可上移保护参考
-- 执行：按现行规则可以执行所写计划 / 计划按现行规则不可执行 / 检查不完整
-- 总结论：
+Older synthetic examples use “complete” (完整) for sufficient, fresh and consistent core data alone. This grants no clearance for action or new entry. Missing, stale, conflicting or unresolved evidence requires **check incomplete** (检查不完整) overall. Never claim “no risk” or “no material news.”
 
-较早的合成例把核心项齐备写成「完整」。那个词只等于上面的「数据足够、仍新且口径一致」，不是放行，也不是新买入已经通过。缺失、过期、冲突或所需口径未解决时，总结论必须包含「检查不完整」，不得写「无风险」或「无重大新闻」。
+## External or overnight events (外部或隔夜事件观察)
 
-## 外部或隔夜事件观察
+Include only sources and times actually obtained. Otherwise write “not obtained this run” (本次没有取得). An overnight decline cannot establish that an earlier sale at the high was possible. Never infer that the holder must sell at the open. No news listener is provided.
 
-只记录已经取得的来源和时点。没有取得就写「本次没有取得」。知道隔夜下跌，不等于当时能够在高点卖出，也不等于必须在开盘卖出。这里不是新闻监听。
+- Source URL or official page ID (来源 URL 或官方页面标识):
+- Retrieved at (检索时间):
+- Data as of (数据 as-of 时间):
+- Session (会话):
+- Excerpt (摘录):
+- Avoided inferring a sale at the high or compulsory sale at the open: yes / no such event
 
-- 来源 URL 或官方页面标识：
-- 检索时间：
-- 数据 as-of 时间：
-- 会话：
-- 摘录：
-- 这条下跌没有被写成高点卖出或开盘必须卖出：是 / 本次没有这种事件
+## Calendar and last completed overseas session (日历与上一完整海外时段)
 
-## 日历与上一完整海外时段
+- Local market open today and calendar source:
+- Last completed overseas regular session, including shifts across holidays:
+- Session time zone and daylight-saving status:
+- Local holiday: record that there is no corresponding open. Do not infer an opening move from overseas prices.
 
-- 本地市场当日是否开市，以及依据的日历来源：
-- 相关海外市场的上一完整常规时段（含假日如何前移）：
-- 该时段使用的时区，以及是否处于夏令时：
-- 若本地休市：写明当日没有对应开盘，停止把海外涨跌写成开盘结论
+## Quotes (行情)
 
-## 行情
+Separate regular closes, after-hours prices and futures. Leave unavailable sessions blank and record the gap. Never substitute one session for another.
 
-常规收盘、盘后、期货分行。没有的会话留空并记入缺口，不用另一类会话填上。
-
-| 名称 | 会话 | 比较基准 | 原始时间与时区 | Asia/Shanghai | 数值 | 来源 | 直接页面或已授权源 | 检索时间 | 备注 |
+| Name | Session | Basis | Original time and zone | Asia/Shanghai | Value | Source | Direct page or authorized source | Retrieved at | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  |  |  |  |  |  |  |  |  |  |
+| | | | | | | | | | |
 
-每条价格另补证据字段。空白的复权口径不能用来做价格比较，该项为「检查不完整」。
+For each quote also provide the following.
 
-- 单位：
-- 复权或公司行为口径：不适用 / 写明。空白则比较为「检查不完整」
-- 数据 as-of 时间：
-- 摘录或数据片段：
-- 规则版本：
+- Units (单位):
+- Adjustment or corporate action basis (复权或公司行为口径): not applicable / specify. If blank, do not compare and mark **check incomplete** (检查不完整).
+- Data as of (数据 as-of 时间):
+- Excerpt or data sample (摘录或数据片段):
+- Rule version (规则版本):
 
-数值是否互相冲突：
+Conflicting values:
 
-过期或只来自摘要、缓存的条目：
+Stale, snippet-only or cached entries:
 
-## 必试渠道覆盖审计
+## Required coverage audit (必试渠道覆盖审计)
 
-逐项写已取到、未取到或降级，并注明来源、检索时点和失败原因。任一必试项未取到，总结论必须包含「检查不完整」，已取到的内容仍要报告。不能把打不开页面写成「没有这件事」或「未见风险」。站立主题是市场交易与两融制度、出口管制与关税、相关岗位公开发言。其余检索词由当期假设生成。期指不是核心必查。
+Mark each obtained / unavailable / downgraded (已取到 / 未取到 / 降级), source, retrieval time and failure reason. Any unavailable required channel forces **check incomplete** (检查不完整) overall. Still report what was obtained. Inaccessibility cannot establish absence or safety. Standing themes cover trading and margin rules, export controls and tariffs, and relevant officeholders' remarks. Generate other terms from the hypothesis. Index futures are optional.
 
-| 渠道 | 结果 | 来源与时点 | 备注 |
+| Channel | Result | Source and time | Notes |
 | --- | --- | --- | --- |
-| 上交所通知公告栏 | 已取到 / 未取到 / 降级 |  |  |
-| 深交所通知公告栏 | 已取到 / 未取到 / 降级 |  |  |
-| 北交所通知公告栏 | 已取到 / 未取到 / 降级 |  | 每次必试 |
-| 证监会通知公告栏 | 已取到 / 未取到 / 降级 |  |  |
-| 观察公司及指定同业公告、停复牌、投资者关系 | 已取到 / 未取到 / 降级 |  |  |
-| 指定海外核心公司正常时段收盘 | 已取到 / 未取到 / 降级 |  | 与盘后分列 |
-| 指定海外核心公司已公布盘后 | 已取到 / 未取到 / 降级 |  | 写明比较基准 |
-| 至少一家独立电讯发现源（财联社 / 上证报 / 新华财经） | 已取到 / 未取到 / 降级 |  | 转载不算独立验证 |
-| 与当期岗位和事件相关的公开发言 | 已取到 / 未取到 / 降级 |  | 优先官方发布或完整逐字稿 |
+| Shanghai exchange notices (上交所) | | | |
+| Shenzhen exchange notices (深交所) | | | |
+| Beijing exchange notices (北交所) | | | Attempt every time |
+| CSRC notices (证监会) | | | |
+| Subject and selected peers' disclosures, suspensions, resumptions and investor relations | | | |
+| Designated overseas companies' regular closes | | | Separate from after hours |
+| Their published after-hours prices | | | State basis |
+| At least one independent newswire (财联社 / 上证报 / 新华财经) | | | Reposts cannot corroborate |
+| Public remarks relevant to current roles and events | | | Prefer official releases or full transcripts |
 
-## 影响链
+## Channels of impact (影响链)
 
-- 当期观察假设：
-- 卖压：加强 / 削弱 / 中性 / 本次未评估
-- 资金条件：加强 / 削弱 / 中性 / 本次未评估
-- 行业需求：加强 / 削弱 / 中性 / 本次未评估
-- 重大风险：加强 / 削弱 / 中性 / 本次未评估
+For each channel choose strengthening / weakening / neutral / not assessed this run (加强 / 削弱 / 中性 / 本次未评估).
 
-官方规则即使方向偏正向也要列入，并写明影响的是哪一条。口头缓和不是废止规则。人物支持不是复职。
+- Current observation hypothesis (当期观察假设):
+- Selling pressure (卖压):
+- Funding conditions (资金条件):
+- Industry demand (行业需求):
+- Material risk (重大风险):
 
-## 新闻与线索
+Include favorable official rules and identify affected channels. Softer rhetoric does not repeal a rule. Endorsement does not reinstate an individual.
 
-| 去重键 | 事件发生 | 首次发布 | 文章更新 | 检索时间 | 截止 | 实际交付 | 原始链接 | 独立来源数 | 处理 |
+## News and leads (新闻与线索)
+
+| Deduplication key | Event time (事件发生时间) | First public | Updated | Retrieved at | Cutoff | Delivered | Original link | Number of independent sources (独立来源数) | Treatment |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  |  |  |  |  |  |  |  |  |  |
+| | | | | | | | | | |
 
-处理只用：列入事实、旧闻剔除、转载合并、线索待核实、缺口。旧闻已交易仍可能留在观察日历上，直到生效日；那种处理写在下面的观察日历，不写成「旧闻剔除」后撤下。
+Use only fact (列入事实), old news excluded (旧闻剔除), reposts merged (转载合并), unverified lead (线索待核实) or gap (缺口). Preserve pending effective dates below even for excluded news already traded.
 
-## 观察日历上尚未生效的已公布安排
+## Announced measures pending effectiveness (观察日历上尚未生效的已公布安排)
 
-没有就写「无」。公告已被目标市场交易，只说明它不再是本次「新冲击」，不是撤下的理由。生效前最后一个交易日仍要列出。这不是买入或继续持有的依据。当日午间才发布的事项不由本次开盘前检查覆盖。
+Write “none” (无) if empty. A prior market reaction removes only the fresh-shock classification. Keep the measure on the calendar until effective or the position is flat. In watch-only cases, keep pending measures through the observation window. Flag the last trading day before effectiveness. This cannot authorize buying or continuing to hold. Today's midday releases fall outside this pre-open check.
 
-| 安排 | 首次公开 | 生效日 | 当前含义（资金条件或提前布局的提醒，不是新冲击） | 原文 |
+| Measure | First public | Effective date | Current implications for funding or advance positioning, separate from new shocks | Original |
 | --- | --- | --- | --- | --- |
-|  |  |  |  |  |
+| | | | | |
 
-时间都保留原始时区，并在备注或单独一列能看懂的位置给出 Asia/Shanghai 对照。上表写不下时，在该条下面补一行对照。
+For all times retain the original zone and give Asia/Shanghai alongside in a note, column or extra line.
 
-## 事实
+## Facts (事实)
 
-只写当次已打开来源能够核对的内容。
+Include only facts verifiable from sources opened this run.
 
-## 未核实线索
+## Unverified leads (未核实线索)
 
-社交帖、单方面说法、以及只有转载没有原文的材料放这里。价格下跌不能用来证明某家公司或某个具体的人发生了某件事。
+Put social posts, unilateral claims and reprints lacking the original here. A falling price cannot prove an event involving a particular company or person.
 
-## 含义
+## Implications (含义)
 
-对原交易假设或影响链是加强、削弱还是中性。不写委托、仓位或概率。境外涨跌不换算成 A 股开盘涨跌。发言写首次公开时间、原话语境，并标明原话、解读、已生效规则或定价推断。
+Report strengthening, weakening or neutral impact on the hypothesis or channels. No orders, sizing, probabilities or mechanical mapping to the A-share open. For remarks record first public time, wording and context. Distinguish quotations, interpretation, effective rules and pricing inferences.
 
-## 与卖压、同业和承接的关系
+## Relationship to selling pressure, peers and price support (与卖压、同业和承接的关系)
 
-新闻没有代替这三项。这三项若当次没有另作价格观察，写「本次未评估」，不要用新闻填上。
+News cannot substitute for independent price observations. If absent, write “not assessed this run” (本次未评估).
 
-- 卖压：
-- 同业是否一致：
-- 价格承接：
+- Selling pressure (卖压):
+- Peer agreement (同业是否一致):
+- Price support (价格承接):
 
-## 缺口
+## Gaps (缺口)
 
-核心数据若缺失、过期或冲突，或某项判断所需口径未解决，总结论必须包含「检查不完整」，逐条列出缺口和受影响的判断。不得写成风险已经排除。
+List each gap and affected judgment. Missing, stale or conflicting core data or an unresolved required basis require **check incomplete** (检查不完整) overall. Never imply risk has been ruled out.
 
-## 去重与证据索引
+## Deduplication and evidence index (去重与证据索引)
 
-对外一条事件对应一个去重键。下面保留检索历史，不含个人数据。
+Use one outward-facing key per event. Preserve retrieval history below without personal data.
 
-| 去重键或行情条目 | 地址 | 检索时间 | 访问结果 |
+| Key or quote | URL | Retrieved at | Access result |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| | | | |
 
-## 用词核对
+## Wording check (用词核对)
 
-- 是否避免「无风险」和「未见风险」：
-- 「未见可核验的、会改变当期假设或四条影响链的事项」是否限定了已查来源和截止时间：
-- 必试渠道是否逐项写了已取到、未取到或降级：
-- 是否把截止后才知道的内容写进了当时的结论，或把它算成该次遗漏：
-- 是否出现下单或仓位：
+- Avoided “no risk” and “no risk observed”?
+- Limited any statement of no verifiable change to the hypothesis or four channels to the checked sources and cutoff?
+- Recorded obtained, unavailable or downgraded for every required channel?
+- Backfilled post-cutoff information or counted it as a miss?
+- Included orders or position sizing?

@@ -1,100 +1,99 @@
-# 复盘卡
+# Review card
 
-空白模板。对应某一份已经写下的 [交易计划卡](trade-plan.md)，在交易或观察结束后填写。原计划快照不修改。规则若要变更，写成新版本，并在文末留痕。分级方式见 [证据约定](../evidence-contract.md)。三个问题的用语见 [交易记录](../trade-record.md)。
+Complete this blank template after the trade or observation ends. Link it to the original [trade plan](trade-plan.md). Preserve the plan snapshot. Put rule changes in a new version and log them below. Follow the [evidence contract](../evidence-contract.md) for grading and the [trade record](../trade-record.md) for the three questions.
 
-复盘分开写三件事，不要并成一句总评：价差相对当时写下的成本和成交；当时有效的规则有没有被遵守；规则本身要不要改。后来的价格或新闻不替换当时的结论。可以记下过程缺陷，例如漏看午间已公布信息，或过早撤下待生效日历。不得用后来的价格改写当时已经约定的退出计划。
+Review three matters separately. Compare the price difference against the costs and fills recorded at the time, check compliance with the rules then in force and consider whether the rules need revision. Preserve the original conclusions and agreed exit regardless of subsequent prices or news. Record process failures such as missing information published over lunch or prematurely dropping pending measures from the calendar.
 
-本仓库公开可见。没有单独授权时，填好的卡片不要提交到这个仓库。不要写入账户、券商、其他持仓、总资金、占总资金的比例、密钥或本机路径。一次结果不能证明统计优势。
+This repository is public. Do not commit completed cards without separate authorization. Exclude accounts, broker identities, other holdings, total capital, ratios to total capital, keys and local paths. One result cannot establish a statistical edge.
 
-- 截止时间（原始时区 / Asia/Shanghai）：
-- 调用方给出的数据最长龄期：未填写 / 本次填写。仓库没有已验证的默认龄期。超龄、无法判断龄期、核心数据缺失或冲突，或复盘所依赖的计算口径未解决时，总结论必须包含「检查不完整」，并列出受影响的判断。不得写成风险已经排除，也不要据此讨论统计优势。
+- Cutoff (original time zone / Asia/Shanghai):
+- Caller-specified maximum data age — unspecified / specify. The repository has no validated default. If data exceeds this limit, age cannot be determined, core data is missing or conflicting, or a required calculation basis remains unresolved, include “check incomplete” (检查不完整) in the overall conclusion and list the affected judgments. Never rule out risk or infer a statistical edge from such data.
+- Corresponding plan version:
+- Review date:
+- Security and market:
+- Planned holding window (separate from actual start and end):
+- Planned start:
+- Actual end:
 
-- 对应计划版本：
-- 复盘日期：
-- 证券及市场：
-- 持有窗口（计划中的，与实际起止分开）：
-- 计划开始：
-- 实际结束：
+## Execution evidence
 
-## 成交来源
+Keep these three categories separate. Never invent fills for dates without user reports.
 
-三类分开写，不能用一类代替另一类。没有自述的日期不要补造成交。
+- Advice — time and content. Advice establishes no fill. Did anyone place orders on the investor's behalf?
+- Investor report — price, quantity and time range. Exact exchange timestamp available? Yes / no
+- Broker verification — yes / no. Without it, never describe net returns as audited. If available, record only the execution ID and time for this trade. Omit account identifiers.
 
-- 建议：时间、内容。建议不是成交。是否有人代为下单：
-- 投资者自述：价格、数量、时间范围。精确到交易所时间戳：有 / 无
-- 券商核验：有 / 无。无则不要写成已审计净收益。若有，只记这一笔的成交编号和时间，不记账户标识
+## Actual fills and costs
 
-## 实际成交与成本
+Fill in quantities, prices and amounts from this record only. If there was no fill, write “no fill”.
 
-数量、价格和金额留空，由当次记录填写。没有成交就写「无成交」，不补造。
+- Reported or verified quantity:
+- First reported price:
+- Cost basis (if different from the first reported price) — this does not establish the original fill price.
+- Amount at cost (quantity × cost basis) — qualify any reference to original principal.
+- Reported or verified sale price and amount:
+- Price difference — if sale fees or interest remain unsettled, use only “Price difference on the reported cost basis before outstanding sale fees or financing interest.”
+- Purchase fees included in cost basis — yes / no / unknown
+- Commission, taxes and fees:
+- Slippage:
+- Financing interest (write “none” if unfinanced or “unconfirmed” if uncertain):
+- Other costs:
+- Total costs — leave net profit or loss blank if total costs are unknown.
 
-- 自述或已核验的数量：
-- 首次报告的价格：
-- 成本口径（若与首次报告的价格不同）：这是成本口径，不是已经证明的原始成交价
-- 成本口径下的金额（数量 × 成本口径）：不要无保留地称作原始本金
-- 自述或已核验的卖出价格和金额：
-- 价差：若卖出费用或利息仍未结清，只写「按自述成本口径的价差，尚未扣除未结清的卖出费用或融资利息」
-- 买入费用是否已经包含在成本口径里：是 / 否 / 未知
-- 佣金与税费：
-- 滑点：
-- 融资利息（未融资写「无」，未确认写「未确认」）：
-- 其他成本：
-- 全部成本合计：未知则不要填一个净盈亏
+## Failed execution and rule constraints
 
-## 无法成交与规则约束
+- T+1 restrictions:
+- Price limits, suspensions, gaps or lack of counterparties:
+- Cases where the trigger price or planned quantity could not be executed:
+- Did minimum trading units prevent the planned split?
 
-- 是否受 T+1 限制：
-- 是否遇到涨跌停、停牌、跳空或没有对手盘：
-- 未能按触发价或计划数量成交的情形：
-- 最小交易单位是否导致无法按原拆分计划执行：
+## Excursions, exit and deviations
 
-## 波动、退出与偏离
+Calculate maximum favorable and adverse excursions only with the precise purchase timestamp and full subsequent price path. Otherwise write “cannot formally calculate”. A quoted high does not establish the best executable sale price or a definite missed gain.
 
-最大有利波动和最大不利波动只在买入精确时点及其后的完整路径都有时才填。否则写「无法正式计算」。行情高点不是可成交的最高卖出，不要写成确定少赚。
+- Maximum favorable excursion:
+- Maximum adverse excursion:
+- Exit reason:
+- Were entry, continued holding and exit handled separately?
+- Deviations from plan:
+- Was the protective reference raised only after confirmation of a higher valid pullback low?
+- Was the protective reference lowered? If so, why at the time?
+- Were sessions and completed bars verified at the time? What was missing?
+- Were long-term fundamentals used only to check for sudden material adverse events within the window?
 
-- 最大有利波动：
-- 最大不利波动：
-- 退出原因：
-- 入场、继续持有、退出是否分开执行：
-- 与计划的偏离：
-- 保护参考是否只在更高的有效回踩低点确认后上移：
-- 保护参考有没有下移；若有，当时的理由：
-- 数据时段和已完成 K 线是否在当时核验过；缺项是什么：
-- 长期基本面是否只用于检查窗口内的突发重大负面：
+## Facts, interpretations and unvalidated parameters
 
-## 事实、解释、未验证参数
+- Facts verifiable as of the market timestamp:
+- Interpretation:
+- Unvalidated parameters used (write “none” if absent):
 
-- 事实（截至当时行情时间能够核对的）：
-- 解释：
-- 用到的未验证参数（若没有，写「无」）：
+## Three separate review judgments
 
-## 三件分开的复盘
+- Price difference relative to recorded costs and fills — no audited net profit or loss claim if fees or interest are unknown.
+- Compliance with rules then in force — compare T+1, sellable quantity, board price limits and minimum order unit against the snapshot. Missing snapshot inputs make execution a “check incomplete” (检查不完整) finding.
+- Should the rules change? No / propose a new version. Preserve the old snapshot.
 
-- 价差相对所写成本和成交：费用或利息未知时，不要写成已审计净盈亏
-- 当时有效的规则是否被遵守：对照快照里的 T+1、可卖数量、板块涨跌幅和最小申报单位。快照未填这些时，执行问为「检查不完整」
-- 规则本身是否应该改变：无 / 提议新版本。提议不改旧快照
+## Three questions for this check
 
-## 当次三个问题
+- Data:
+- Structure:
+- Execution:
+- Overall conclusion — include “check incomplete” (检查不完整) for insufficient, stale or conflicting data or an unresolved basis.
 
-- 数据：
-- 结构：
-- 执行：
-- 总结论：数据不足、过期、冲突或口径未解决时必须包含「检查不完整」
+## Validation status
 
-## 检验状态
+- Were rules frozen before seeing this outcome?
+- Is this only a single event?
+- Has out-of-sample testing covered multiple events and securities?
+- Did testing include slippage, taxes, fees, financing interest and failed execution?
 
-- 所用规则是否在看到本次结果之前已经冻结：
-- 本次是否只是单个事件：
-- 是否已经完成多事件、多标的、样本外检验：
-- 检验是否已经计入滑点、税费、融资利息和无法成交：
+Do not discuss a statistical edge from this card until all four checks support it.
 
-在以上四项同时成立之前，不从本张卡片讨论统计优势。
+## Rule change history
 
-## 规则变更留痕
+Write “none” if unchanged.
 
-没有变更则写「无」。
-
-- 变更日期：
-- 变更前：
-- 变更后：
-- 变更原因（不能是为了贴合这一次的结果）：
+- Change date:
+- Before:
+- After:
+- Reason (never to fit this outcome):

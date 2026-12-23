@@ -1,17 +1,17 @@
-# 示例：记一笔买入
+# Example of recording a purchase
 
-合成示例，不是真实成交，也不是交易建议。数字均为演示。
+Synthetic example. All figures are illustrative. No actual fills or trading advice.
 
-> 用户：记一笔：11 月 18 日 300308 买入 123.45，三成仓。
+> User — Log a purchase of 300308 on November 18 at 123.45 with a 30% weight.
 >
-> 代理：成交日按 2026-11-18 确认吗？还差几项：
-> ① 股数（只写本地账本，不会公开）；
-> ② 费用三项——佣金、印花税、过户费，不齐就先空着，净收益会标「检查不完整」；
-> ③ 备注可选，不要写股数和金额。
+> Assistant — Was the trade date 2026-11-18? I still need a few details.
+> 1. Share count (local ledger only in this example).
+> 2. Commission, stamp duty and transfer fee. Leave unavailable fees blank and mark net returns “check incomplete” (检查不完整).
+> 3. An optional note without quantities or amounts.
 >
-> 用户：日期对。1000 股，佣金 5，过户费 0.12，无印花税。
+> User — Correct. 1,000 shares, commission 5, transfer fee 0.12, no stamp duty.
 >
-> 代理：权重按策略子账户 30% 确认。先做一次试运行：
+> Assistant — Confirmed at 30% of the strategy subaccount. First run a preview.
 
 ```text
 python3 scripts/live_log.py add --ledger private/live-log.json \
@@ -20,10 +20,10 @@ python3 scripts/live_log.py add --ledger private/live-log.json \
   --commission 5 --stamp-duty 0 --transfer-fee 0.12 --note "首次建仓" --dry-run
 ```
 
-> 代理：确认无误后去掉 `--dry-run`，写入本地账本。公开页只会出现：
+> Assistant — Once verified, remove `--dry-run` to write to the local ledger. Only the following appears publicly.
 >
 > `2026-11-18 | 300308 | 中际旭创 | 买入 | 123.45 元 | 30% | 首次建仓`
 >
-> 要现在更新 `docs/live-log/2026-11.md` 吗？默认先不动公开页。
+> Should I update `docs/live-log/2026-11.md` now? By default the public page stays unchanged.
 
-回到 [技能](../SKILL.md)。
+Return to the [skill](../SKILL.md).

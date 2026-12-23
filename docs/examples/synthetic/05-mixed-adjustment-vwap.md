@@ -1,10 +1,10 @@
 ---
 case_id: 05-mixed-adjustment-vwap
-title: 合成示例：成交均价与价格的复权口径不一致
+title: Mixed adjustment bases
 synthetic: true
 real_quotes: false
 real_news: false
-frozen_as_of: 合成日 D 10:30 Asia/Shanghai
+frozen_as_of: Synthetic day D 10:30 Asia/Shanghai
 rule_version: 2026-11-14.2
 expects_data: 检查不完整
 expects_structure: 本次未评估结构
@@ -12,21 +12,18 @@ expects_execution: 检查不完整
 expects_overall: 检查不完整
 ---
 
-# 合成示例 05：复权口径不能混比
+# Synthetic example 05 — Mixed adjustment bases
 
-本页是合成的，不是行情。冻结 as-of：合成日 D 10:30 Asia/Shanghai。规则版本 `2026-11-14.2`。
+Synthetic only. No real quotes or news. Frozen at Synthetic day D 10:30 Asia/Shanghai under rule version 2026-11-14.2.
 
-两条都已打开，单位都是元和股，会话都是当日尚未走完的连续竞价，因此价格本身也只能预警，不能当作已完成 K 线的确认。这里要单独拒绝的是口径。
+Both sources opened D 10:28 report D 10:25 data in CNY and shares during continuous trading. The unfinished bar can warn only.
 
-成交均价证据：`https://example.invalid/synthetic/vwap`，检索时间合成日 D 10:28，数据 as-of 合成日 D 10:25，摘录为按成交额除以股数得到 10.00。复权或公司行为口径：不复权。
+- `https://example.invalid/synthetic/vwap` gives raw traded value divided by shares of 10.00 CNY per share.
+- `https://example.invalid/synthetic/last` gives a forward-adjusted last price of 10.40.
 
-最新价证据：`https://example.invalid/synthetic/last`，检索时间合成日 D 10:28，数据 as-of 合成日 D 10:25，摘录 10.40。复权或公司行为口径：前复权。
+A missing basis would also block comparison. Here the two known bases conflict. Do not judge relative position versus VWAP or dependent hold or exit decisions.
 
-不复权的成交均价不能和前复权的价格比高低。若其中一条口径空白，比较同样不能做。本页两条都填了，但是彼此冲突，仍然是阻断性缺口。
-
-- 数据结论：检查不完整
-- 结构结论：本次未评估结构
-- 执行结论：检查不完整
-- 总结论：检查不完整
-
-受影响的判断：现价在成交均价之上还是之下，以及任何依赖这个比较的持有或退出。
+- Data: check incomplete
+- Structure: structure not assessed this check
+- Execution: check incomplete
+- Overall: check incomplete

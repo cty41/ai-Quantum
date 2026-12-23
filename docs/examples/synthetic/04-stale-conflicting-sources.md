@@ -1,10 +1,10 @@
 ---
 case_id: 04-stale-conflicting-sources
-title: 合成示例：来源过期并且互相冲突
+title: Stale and conflicting closes
 synthetic: true
 real_quotes: false
 real_news: false
-frozen_as_of: 合成日 D 15:20 Asia/Shanghai
+frozen_as_of: Synthetic day D 15:20 Asia/Shanghai
 rule_version: 2026-11-14.2
 expects_data: 检查不完整
 expects_structure: 本次未评估结构
@@ -12,21 +12,18 @@ expects_execution: 检查不完整
 expects_overall: 检查不完整
 ---
 
-# 合成示例 04：过期与冲突
+# Synthetic example 04 — Stale and conflicting closes
 
-本页是合成的，不是行情。冻结 as-of：合成日 D 15:20 Asia/Shanghai。调用方写下的数据最长龄期是 30 分钟。规则版本 `2026-11-14.2`。
+Synthetic only. No real quotes or news. Frozen at Synthetic day D 15:20 Asia/Shanghai under rule version 2026-11-14.2.
 
-两条收盘价不能并成一个价格。
+The caller's maximum age is 30 minutes. Both pages were opened at D 15:19 and report raw CNY regular closes.
 
-第一条：`https://example.invalid/synthetic/close-a`，检索时间合成日 D 15:19，数据 as-of 合成日 D 常规收盘，摘录收盘 10.50，单位元，复权口径不复权。
+- `https://example.invalid/synthetic/close-a` reports 10.50 as of D.
+- `https://example.invalid/synthetic/close-b` reports 8.10 as of D-2, outside the age limit.
 
-第二条：`https://example.invalid/synthetic/close-b`，检索时间合成日 D 15:19，数据 as-of 合成日 D-2 常规收盘，摘录收盘 8.10，单位元，复权口径不复权。它旧于调用方写下的龄期。两个已打开页面的收盘价也不一致。
+Never merge them or choose the convenient one. Staleness and conflict block selection of a close and dependent hold or exit judgments.
 
-不得挑选对自己有利的一条继续写结构。冲突和过期都是阻断性缺口。
-
-- 数据结论：检查不完整
-- 结构结论：本次未评估结构
-- 执行结论：检查不完整
-- 总结论：检查不完整
-
-受影响的判断：收盘价取哪一个，以及依赖该收盘价的持有或退出。
+- Data: check incomplete
+- Structure: structure not assessed this check
+- Execution: check incomplete
+- Overall: check incomplete

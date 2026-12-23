@@ -1,14 +1,14 @@
-# 示例：费用不全
+# Example with incomplete fees
 
-合成示例，不是真实成交，也不是交易建议。数字均为演示。
+Synthetic example. All figures are illustrative. No actual fills or trading advice.
 
-> 用户：记一笔：11 月 26 日 600000 卖了，9 元，清仓。券商流水还没出，费用不知道。
+> User — Log the sale of my entire position in 600000 at CNY 9 on November 26. I don't know the fees yet because the broker statement isn't available.
 >
-> 代理：对应 `2026-11-25-600000-a` 这笔买入吗？卖出股数按买入的 2000 股？权重还是 20%？
+> Assistant — Does this close purchase `2026-11-25-600000-a`, all 2,000 shares, still at a 20% weight?
 >
-> 用户：对。费用确实还没有。
+> User — Yes. The fees are still unavailable.
 >
-> 代理：那三项费用先留空。毛收益照常算；净收益会留空并标「检查不完整」。等券商流水出来，再把这一笔的 `fees` 补进本地账本，重跑 `report`；已发布的公开页历史不重算。不要用估计值填费用。
+> Assistant — Leave all three fees blank. Calculate gross returns as usual and leave net returns blank with “check incomplete” (检查不完整). When the statement arrives, fill in `fees` locally for this trade and rerun `report`. Leave previously published history unchanged. Never estimate fees.
 
 ```text
 python3 scripts/live_log.py add --ledger private/live-log.json \
@@ -17,6 +17,6 @@ python3 scripts/live_log.py add --ledger private/live-log.json \
   --shares 2000 --note "止损，费用待补"
 ```
 
-> 代理：写入后，回合表的净收益列显示「—（检查不完整）」，汇总里有关费用未齐的提示。不要用估计值填费用。
+> Assistant — After recording, the net return column in the round-trip table shows “—（检查不完整）” and the summary flags missing fees. Never estimate fees.
 
-回到 [技能](../SKILL.md)。
+Return to the [skill](../SKILL.md).

@@ -1,102 +1,102 @@
-# 指标与数据字典
+# Indicator and data dictionary
 
-供 [流动性修复技能](SKILL.md) 使用。这里的算式是几何和单位换算，不是已约定的买卖门槛。没有写出的倍数，就是还没有冻结。
+Use with [liquidity repair](SKILL.md). The calculations describe geometry and unit conversions. They set no trading thresholds. Unspecified multiples remain unfixed.
 
-## 收盘字段
+## Closing fields
 
-在沪深交易日收盘完成之后读取。历史计划时点约为 15:15（Asia/Shanghai），不是准时保证。未完成的官方收盘不能填这些确认字段。
+Read only after a completed Shanghai or Shenzhen close. The historical target of about 15:15 Asia/Shanghai carries no timing guarantee. An unfinished official close cannot populate confirmation fields.
 
-| 字段 | 含义 | 失败时 |
+| Field | Meaning | Failure handling |
 | --- | --- | --- |
-| 交易日、行情时间、时区 | 这根日 K 属于哪一次已完成收盘 | 时间缺失则不能确认该行。依赖它的判断列入总结论「检查不完整」 |
-| 开、高、低、收 | 该日已完成日 K 的四价 | 任一缺失则不能计算影线。依赖影线的判断列入总结论「检查不完整」 |
-| 成交量 | 注明手、万手或股 | 单位未注明则不能比较。依赖比较的判断列入总结论「检查不完整」 |
-| 成交额 | 注明元或亿元，以及币种 | 与成交量单位对不上则不能算成交均价。依赖均价的判断列入总结论「检查不完整」 |
-| 近 20 日均量 | 所选窗口的成交量算术平均 | 窗口规则未选定，或样本不足，则不要报倍数。依赖该倍数的判断必须进入总结论「检查不完整」 |
-| 下影、实体、上影 | 见下面的几何 | 四价不齐则留空 |
-| 收盘相对开盘 | 收盘在开盘之上还是之下 | 用于降级，不是独立信号 |
-| 假破 | 之后的交易日是否放量跌破该日低点 | 还没到次日就写「尚未观察」，不要填否 |
+| Trading date, quote time, time zone | Completed close represented by the daily bar | Missing time prevents row confirmation. Include dependent judgments under **check incomplete** overall. |
+| Open, high, low, close | Four prices of the completed daily bar | If any are missing, omit wick calculations. Include dependent judgments under **check incomplete** overall. |
+| Volume | Specify lots, ten-thousand lots or shares | Unknown units prevent comparison. Include dependent judgments under **check incomplete** overall. |
+| Turnover | Specify currency and scale, e.g. yuan or hundreds of millions of yuan | Incompatible volume and amount units prevent VWAP calculation. Include dependent judgments under **check incomplete** overall. |
+| 20-day average volume | Arithmetic mean over the selected window | With no agreed window or too few observations, omit the multiple. Include dependent judgments under **check incomplete** overall. |
+| Lower wick, body, upper wick | See geometry below | Leave blank without all four prices. |
+| Close vs open | Whether the close is above or below the open | Used for downgrades only. |
+| Failed reversal | Whether a subsequent session breaks the day's low on expanded volume | Before the next day, record “not yet observed” (尚未观察) instead of “no”. |
 
-价格用上市报价的币种单位。A 股成交量常见单位是手，1 手 = 100 股，也可以写成万手。成交额常见单位是亿元。同一张表里不要混用。
+Use listing currency for prices. A-share volumes commonly appear in lots (1 lot = 100 shares) or ten-thousand lots (万手). Turnover often appears in hundreds of millions of yuan (亿元). Keep units consistent within a table.
 
-几何，对任何已完成的日 K 都一样：
+For any completed daily bar calculate the following.
 
-- 下影 ≈ min(开, 收) − 低
-- 实体 = |开 − 收|
-- 上影 ≈ 高 − max(开, 收)
-- 辅助描述可以用收盘相对日内低点收回了多少：收 − 低
+- Lower wick ≈ min(open, close) − low
+- Body = |open − close|
+- Upper wick ≈ high − max(open, close)
+- Optional recovery from the intraday low = close − low
 
-合成例子，不是行情：开 10、高 11、低 8、收 9.5。下影 = min(10, 9.5) − 8 = 1.5。实体 = 0.5。上影 = 11 − max(10, 9.5) = 1。这些数字不定义「长」或「短」。
+Synthetic example without real quotes. With open 10, high 11, low 8 and close 9.5, the lower wick is min(10, 9.5) − 8 = 1.5, body is 0.5 and upper wick is 11 − max(10, 9.5) = 1. These numbers do not define long or short.
 
-「阶段放量」和「长下影」没有冻结倍数。实际阅读时注明：是否高于最近几个交易日，是否为所选近 20 个完整交易日的最大量，上影是否同样长，收盘是否仍低于开盘。上影过长或收在开盘下方，形态降级。
+Neither local volume expansion nor a long lower wick has a fixed multiple. State whether volume exceeds the last few sessions and whether it ranks highest among the selected 20 completed sessions. State whether the upper wick is equally long and whether the close remains below the open. Downgrade the pattern for an excessively long upper wick or a close below the open.
 
-## 尚未冻结的窗口选择
+## Unresolved choices
 
-下面四项没有默认值。当次要么写明选择，要么保持未解决。未解决时，不计算「相对均量的倍数」，也不把某一根 K 线叫做十字星。若某项判断要用到仍未解决的口径，总结论必须包含「检查不完整」，列出受影响的判断，不得写成风险已经排除。
+The four choices below have no defaults. Specify each for the current check or leave it unresolved. With choices unresolved, omit relative-volume multiples and doji classifications. When a judgment depends on an unresolved convention, include **check incomplete** (检查不完整) overall, list affected judgments and never infer safety.
 
-| 项目 | 状态 | 可选做法（都未验证） |
+| Item | Status | Options (all unvalidated) |
 | --- | --- | --- |
-| 近 20 日是否包含当日 | 未解决 | 含当日，或不含当日、只用之前 20 根已完成日 K |
-| 停牌日 | 未解决 | 从窗口中跳过，或把该日成交量计为 0。两种算法不同，不能混称「20 日均量」 |
-| 复权 | 未解决 | 价格和成交量的复权口径分别写明。不默认前复权或后复权 |
-| 十字星比例 | 未解决 | 若要用实体相对全日振幅的比例，当次写明比例。仓库不提供已约定比例 |
+| Include today in the 20 days? | Unresolved | Include today or use the 20 completed daily bars before today. |
+| Suspensions | Unresolved | Skip suspended days or count their volume as zero. Identify the method explicitly, as the two averages differ. |
+| Adjustments | Unresolved | Specify price and volume adjustments separately. Neither forward nor backward adjustment is assumed. |
+| Doji ratio | Unresolved | If using body size relative to the day's range, specify the ratio for this check. No agreed value is supplied. |
 
-## 早盘融资字段
+## Morning margin financing
 
-计划查看时间约为 09:00（Asia/Shanghai），允许大约 15 分钟的来回。数据日是上一完整交易日。发布通常在次日早上，所以是 T+1 滞后证据，不是分钟资金流。09:00 不是发布保证。
+Plan around 09:00 Asia/Shanghai with roughly 15 minutes' flexibility either way. Publication by 09:00 is never guaranteed. The data refer to the previous completed trading day and usually appear the following morning. Treat them as T+1 lagged evidence, unsuitable for minute-level flows.
 
-| 字段 | 用法 | 不能用来做的事 |
+| Field | Use | Limit |
 | --- | --- | --- |
-| 融资余额 | 看绝对额相对近期的变化 | 不把余额下降解释成强平已经结束 |
-| 融资买入 | 当日杠杆买入额 | 不单独作为入场公式 |
-| 融资偿还 | 当日偿还额 | 不区分主动还款、主动卖出和强平 |
-| 净买入或净偿还 | 买入与偿还的差，注明符号定义 | 净偿还不能识别强制卖出 |
-| 余额占流通市值 | 只作辅助，并与绝对余额分开 | 不是账户杠杆、担保品比例或强平压力。价格下跌会改变比例，比例变化不等于本金按同样幅度变化 |
-| 余额的历史分位 | 只描述余额在自身历史上的位置 | 不是见底概率 |
-| 本金净减少 | 看绝对余额的净变化 | 不是偿还额的周转、卖出所得或强制卖出 |
-| 历史覆盖 | 假设用到余额趋势时，看大约一至两年，并记下实际翻到的页数和覆盖日期 | 页没翻完或覆盖不明时，这项为「检查不完整」。余额不必降到零 |
-| 融资买入相对当日成交额 | 杠杆参与度的背景 | 不是独立买卖公式 |
+| Outstanding margin balance | Compare absolute balance with recent history | A decline cannot establish that forced liquidation has ended. |
+| Margin purchases | Daily leveraged buying | Insufficient alone for entry. |
+| Margin repayments | Daily repayment amount | Cannot distinguish voluntary repayment, discretionary sales and forced liquidation. |
+| Net buying or net repayment | Difference between purchases and repayments, stating sign convention | Net repayment cannot identify forced sales. |
+| Balance / float market cap | Supplement absolute balances, report separately | Measures neither account leverage, collateral coverage nor liquidation pressure. A falling price changes the ratio without necessarily changing principal proportionally. |
+| Historical balance percentile | Position within the balance's own history | Gives no probability of a bottom. |
+| Net principal reduction | Net change in absolute balance | Distinguish from gross repayment turnover, sale proceeds and forced sales. |
+| Historical coverage | For a balance trend inspect roughly one to two years. Record pages actually read and dates reached. | Incomplete pagination or uncertain coverage requires **check incomplete**. Balance need not reach zero. |
+| Margin purchases / daily turnover | Leveraged participation context | No standalone trade rule. |
 
-钝化是定性比较：净偿还不再大幅加速，并且上涨时没有重新出现大额净买入。不是净偿还逐日单调变小。没有金额门槛。大额净买入是暂停或提高警惕，不是入场条件。
+Easing (钝化) is qualitative. Net repayment stops accelerating sharply and large net buying does not return on rises. A monotonic daily decline is unnecessary. No amount threshold applies. Large net buying warrants pausing or heightened caution and cannot confirm entry.
 
-缺数、两处来源冲突，或数据过期：总结论必须包含「检查不完整」，并列出受影响的判断。不把缺数写成钝化成立，也不得写成风险已经排除。交易所融资融券披露是首选候选，公开行情页只作交叉核对。候选类型见 [来源指南](../pre-open-overnight-risk-check/sources.md)。本仓库没有接通这些页面。
+For missing, conflicting or stale data, include **check incomplete** overall and list affected judgments. Never infer easing or safety from missing figures. Prefer exchange margin disclosures and use public quote pages for cross-checking only. See [candidate source types](../pre-open-overnight-risk-check/sources.md). No connection is supplied here.
 
-## 成交均价
+## VWAP
 
-成交均价 = 成交额 ÷ 成交股数。先把金额换成元，把成交量换成股。不用 (高 + 低 + 收) / 3，也不用开高低收的简单平均。
+Volume-weighted average price = turnover ÷ shares traded. Convert amounts to yuan and volumes to shares first. Neither (high + low + close) / 3 nor a simple average of open, high, low and close gives this measure.
 
-合成换算，不是行情：成交额 2 亿元 = 200,000,000 元。成交量 40 万手。1 手 = 100 股，股数 = 40 × 10,000 × 100 = 40,000,000。成交均价 = 200,000,000 / 40,000,000 = 5.00 元。若误把 40 万手当成 40 万股来除，结果会放大约 100 倍。单位没写明、复权口径空白，或与另一复权口径的价格混比时，这项不能把成交均价和价格放在一起比较，总结论必须包含「检查不完整」，并列出受影响的判断。
+Synthetic conversion without real quotes. Turnover of 2 亿元 is 200,000,000 yuan. Volume of 40 万手 at 100 shares per lot is 40 × 10,000 × 100 = 40,000,000 shares. VWAP = 200,000,000 / 40,000,000 = 5.00 yuan. Mistaking 400,000 lots for 400,000 shares inflates the result by a factor of 100. If units are unspecified, the adjustment basis is blank or prices use a different adjustment basis, skip the comparison, include **check incomplete** overall and list affected judgments.
 
-现价在当日成交均价之上或之下，只辅助当日的持有或退出，不是保证能够成交的线。单独一次失守，或单独一次冲高失败，不使数个交易日至数周的假设整段失效。事先写明并已经触发的退出仍然有效。
+Price relative to same-day VWAP only informs intraday hold or exit assessments. There is no assured fill. One loss of VWAP or failed surge alone does not invalidate a hypothesis spanning days to weeks. Preserve prewritten exits already triggered.
 
-## 同业窗口
+## Peer windows
 
-比较已经完成的同一时钟窗口。5 分钟与 15 分钟都要能分开陈述。记录方向，以及该窗口里的回踩高点和低点。当日累计涨跌幅不能代替这两个窗口。
+Compare the same completed clock intervals. Report 5-minute and 15-minute directions and pullback highs and lows separately. Cumulative daily moves cannot replace them.
 
-量能只比较相邻的、等长的、已经完整的区间，或历史上同一时点。从开盘累加到现在的量变大，不等于这一窗口在放量。缩量回踩和放量再涨是条件性证据，不是因果证明。
+Compare only adjacent, equal-length completed intervals or corresponding historical times for volume. Rising cumulative volume since the open cannot establish expansion within the window. Lower-volume retests and renewed advances on stronger volume provide conditional evidence without proving causation.
 
-形成中的 K 线只可预警。确认只用已完成的 K 线。
+A forming bar can provide early warning only. Use completed bars for confirmation.
 
-## 两种涨跌
+## Return and session distinctions
 
-| 名称 | 比较基准 | 不能混同的对象 |
+| Measure | Basis | Keep separate from |
 | --- | --- | --- |
-| 相对昨收 | 上一完整常规收盘到当前或到今收 | 开盘到收盘的日内涨跌 |
-| 开盘至收盘 | 当日开盘价到当日收盘价 | 隔夜缺口本身 |
-| 常规收盘 | 该市场常规时段的收盘 | 盘后最后一笔 |
-| 盘后 | 同一日常规收盘之后的报价，单独计时 | 常规收盘涨幅 |
+| Change from previous close | Previous completed regular close to now or today's close | Intraday open-to-close return |
+| Open to close | Today's open to today's close | Overnight gap |
+| Regular close | Close of the market's regular session | Last after-hours trade |
+| After hours | Separately timed quotes after that day's regular close | Regular-session gain |
 
-高开之后收红，只说明相对昨收仍高。它不证明开盘以后的承接。
+A positive change versus yesterday after a gap up establishes only that price remains above yesterday's close. It cannot establish support after the open.
 
-### 市场背景的合成例
+### Synthetic market context
 
-synthetic: true。以下为合成数据，不是真实行情。假定同一只股票已触发「接近」，沪深 300 ETF、创业板 ETF 的 30 日 IV 从 20%、30% 升至 21%、31%，上涨占比从 50% 降至 48%，最近十分钟创日内新低占比从 10% 升至 12%。原提醒仍是「接近」，附「与市场转弱分歧」。若缺一条 IV，原提醒仍是「接近」，附「检查不完整，无法判断双 IV 是否同步上升」。每轮记录实际分子与分母，用同一股票集合核对方向。
+synthetic: true. All data below are invented. A stock has already triggered “approach” (接近). The 30-day IVs of the CSI 300 ETF and ChiNext ETF rise from 20% and 30% to 21% and 31%. The advancing share drops from 50% to 48%, while the share making intraday lows in the last ten minutes rises from 10% to 12%. Retain “approach” and append “divergence from a weakening market” (与市场转弱分歧). With one IV missing, retain “approach” and add “check incomplete, cannot tell whether both IVs rose”. Record actual numerators and denominators each round. Compare directions on a common universe.
 
-同一合成例的下一轮，两只 ETF 的 IV 分别回落至 20%、30%。表中历史天数仅计此前各交易日的收盘；当天重复取样不增加覆盖。
+In the next synthetic round the IVs fall to 20% and 30%. Count only earlier trading days' closes in the historical windows. Repeated samples today add no coverage.
 
-| ETF | 当前 IV | 60 日分位及覆盖 | 252 日分位及覆盖 | 上一交易日止 20 日实际波动率 | IV 减实际波动率 |
+| ETF | Current IV | 60-day percentile and coverage | 252-day percentile and coverage | 20-day realized volatility through prior session | IV less realized |
 | --- | --- | --- | --- | --- | --- |
-| 沪深 300 ETF | 20% | 45 天不高于当前值，分位 75%，60/60 | 未知，60/252 | 22% | −2 个百分点 |
-| 创业板 ETF | 30% | 未知，0/60 | 未知，0/252 | 32% | −2 个百分点 |
+| CSI 300 ETF | 20% | 45 days at or below current IV, 75%, 60/60 | Unknown, 60/252 | 22% | −2 percentage points |
+| ChiNext ETF | 30% | Unknown, 0/60 | Unknown, 0/252 | 32% | −2 percentage points |
 
-同期同池上涨家数从 480/1,000 降至 460/1,000，十分钟创新低家数从 120/1,000 升至 130/1,000，两轮停牌与缺失均为零。宽度走弱、双 IV 回落，四项未共同指向市场转弱。检查不完整：两只 ETF 的全年分位及创业板 ETF 的 60 日分位未知。若个股已提示低点为 10.00 元，本轮首次成交于 9.99 元，当次就报该信号失效；计划可执行性另核。
+On the same universe, advances fall from 480/1,000 to 460/1,000 and ten-minute new lows rise from 120/1,000 to 130/1,000. Neither round has suspensions or missing names. Breadth weakens but both IVs fall, so the four measures do not jointly indicate market weakening. **Check incomplete** because both 252-day percentiles and the ChiNext ETF's 60-day percentile are unknown. If the previously flagged stock low was 10.00 yuan and the first break trades at 9.99 yuan this round, report signal invalidation now and assess executability separately.

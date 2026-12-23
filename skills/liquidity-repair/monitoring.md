@@ -1,45 +1,44 @@
-# 研究后启用分市场监控
+# Market-specific monitoring after research
 
-研究结束先交付结论，再邀请使用者跟踪仍待验证的问题。说明所选证券、市场、观察期限和具体触发条件，例如「回踩时成交量是否减少、同业是否同时守住均价」。让使用者分别选择下表的任务。午后新闻覆盖所选名单中的全部证券，无需提供账户或持仓。
+Deliver findings first. Invite the user to follow remaining questions. Identify securities, markets, observation period and specific triggers, for example whether volume falls on a retest while peers hold VWAP. Offer the tasks below independently. Before afternoon trading, news coverage includes every selected security without requiring positions or account data.
 
-| 可选任务 | 运行窗口 | 当次要回答的问题 |
+| Optional task | When | What to establish |
 | --- | --- | --- |
-| 早盘前新闻 | 按标的交易所当日开市时刻倒排，记录约定截止时刻 | 从上次覆盖截止到当前，哪些公告、政策或事件改变原假设？按[盘前检查](../pre-open-overnight-risk-check/SKILL.md)核验来源和生效日。 |
-| 盘中观察 | 在标的所在市场的交易时段内每十分钟检查 | 同段已完成的价格和成交量是否显示收复均价、缩量回踩及同业改善？已提示低点有无首次跌破？记录接近、确认或失效，普通波动和重复状态留档。 |
-| 午后开盘前新闻 | 有下午交易时，在复市前完成 | 核对上午与午间新增公告，记录首次发布时间、原始来源、受影响证券和具体观察条件。复用早盘覆盖记录去重；跨午休持仓仍执行既有补核纪律。 |
+| Morning pre-open news | Work back from the venue's opening that day. Record the agreed cutoff. | Which announcements, policies or events since the previous coverage cutoff change the hypothesis? Verify sources and effective dates using the [pre-open check](../pre-open-overnight-risk-check/SKILL.md). |
+| Intraday observation | Every ten minutes during the selected market's trading sessions | Do completed, time-aligned prices and volumes show a VWAP reclaim, a lighter-volume retest and improving peers? Has a flagged low just broken for the first time? Record approach, confirmation or invalidation. Log normal fluctuations and repeated states. |
+| News before afternoon trading | Before reopening on days with afternoon trading | Check morning and midday releases. Record first publication time, original source, affected securities and specific observation conditions. Deduplicate against morning coverage. Keep the midday check for positions held over lunch. |
 
-## 从选择到登记
+## Selection and registration
 
-研究后的邀请可写成「这组标的可以一起跟踪三项：早盘前查隔夜公告、盘中每十分钟看修复信号、午后开盘前补查午间新闻。要全部开启，还是只开其中几项？」已有配置时，在同一条提示中标出各项现状；已明确选择的直接办理。
+Offer all three in one message, for example “I can check overnight announcements before the open, review repair signals every ten minutes during trading and check midday news before the afternoon session. Which would you like, or should I enable all three?” Include current statuses in the same message when already configured. Act on choices already made.
 
-恢复时沿用此前已选范围。若只查到盘中任务，检查两项新闻是否曾获授权：已选但漏登记的补登，选择不明的列为待选。用户要求「扫一次新闻」只执行当次检查。回执始终列全三项，分别写已启用、暂停、未登记或状态待核。首次自动执行以宿主定时触发记录为据；仅有手动扫描记录时写「首次自动执行待核」。
+When resuming, retain the previous selection. If only intraday monitoring is found, verify prior authorization for both news tasks. Register previously selected but omitted tasks and leave unclear choices pending selection. A request for one news scan authorizes that scan alone. Always report each of the three tasks as enabled, paused, unregistered or pending verification. Only a host scheduled-trigger record establishes the first automatic execution. With manual scans alone write “first automatic execution pending verification” (首次自动执行待核).
 
-1. 以交易所和代码识别每只证券。仅选择某公司的 A 股时只登记该证券；港股可单独成组。两地都选时分别保存报价、成交均价、已提示低点、新闻截止和收盘记录。
-2. 列出所选任务、观察期限、新闻截止目标、时区、资料来源及提醒去向，由用户选择后登记。使用者已指定的项目沿用。按上交所、深交所或港交所公布的当日日历和适用证券时段安排下一次触发，处理两地节假日差异、午休、半日市和临时变更。连续交易与收盘竞价分开，收盘归档等实际收盘证据。午休不拼接十分钟窗口；半日市跳过午后任务。休市期间不安排盘中唤醒。
-3. 由当前宿主查询已登记任务，核对观察组、任务类型、时段和状态。复用相符任务；已有任务暂停时保留暂停，只有用户要求恢复才恢复。若登记结果不明，先回查再重试。按宿主能力确认日历排程、数据可得性和消息去向；若只能执行单次检查，明确回报可用能力及未登记的项目。
-4. 回执逐项给出任务状态、覆盖市场和标的、核验过的下一次运行时刻及时区。登记成功与首次运行成功分列。每轮记录计划时刻、实际检索时刻、行情所属时段及结果；到约定结束条件即停止。公共技能只定义流程，无需写入任何宿主的任务标识。
-5. 新闻只提醒影响观察条件或持仓风险的新事项，保留已公布待生效日。记录实际检查的官方来源，包括港股发行人公告、港交所披露及适用监管机构，必要时查法院或政策发布方。关键来源或行情不可核验，写「检查不完整」及受影响判断；足以影响使用者依赖的采集或调度故障应提醒。
+1. Identify each security by exchange and code. Selecting only a company's A share covers that security alone. Hong Kong stocks can form a separate group. If both listings are selected, keep quotes, VWAP, flagged lows, news cutoffs and closing records separate.
+2. List selected tasks, observation period, news cutoff targets, time zones, sources and alert destination. Register after user selection, retaining specified choices. Use the day's published SSE, SZSE or HKEX calendar and applicable security sessions for the next trigger. Handle different holidays, lunch breaks, half days and temporary changes. Distinguish continuous trading from closing auctions. Archive closes only on actual closing evidence. Never join a ten-minute window across lunch. Skip afternoon tasks on half days and intraday wake-ups when closed.
+3. Query registered tasks through the current host. Verify group, task type, session and status. Reuse matches. Leave paused tasks paused unless the user requests resumption. Recheck uncertain registration before retrying. Verify the host's calendar scheduling, data access and message destination capabilities. If only one-off checks are possible, identify available capabilities and unregistered tasks.
+4. Report status, markets, securities and verified next run time with time zone for each task. Distinguish successful registration from successful first execution. Log scheduled time, actual retrieval time, quote session and result each round. Stop at the agreed end condition. This public procedure needs no host task identifiers.
+5. For news alerts, report only new information affecting observation conditions or position risk. Keep pending effective dates. Record official sources actually checked, including Hong Kong issuer announcements, HKEX disclosures and applicable regulators. Consult courts or policy issuers when needed. For unverifiable key sources or quotes, report **check incomplete** (检查不完整) with affected judgments. Alert on collection or scheduling failures material to user reliance.
 
 <a id="intraday-check"></a>
 
-## 盘中逐股核验
+## Intraday check by security
 
-登记盘中任务时，把本技能入口及本节的读取和执行要求写入宿主保存的任务说明，使下一轮能从完整克隆加载。每轮按以下顺序执行。
+When registering an intraday task, include instructions in the host's saved task to load and apply both [the skill](SKILL.md) and this section from the complete clone on each run. Proceed in order.
 
-1. 按所属市场、交易日和时段从已选名单列出本轮应查证券。按市场和代码对照上轮同段记录，取回各股有效的已提示低点及信号状态。
-2. 取得市场快照后，逐股取当轮分时路径、已完成的短周期量价、动态成交均价、同段同业和上一交易日适用的融资资料。依既定条件判断收复、缩量回踩、更高低点及相对表现的变化，核对近端阻力空间。首次跌破已提示低点有独立报价证据即可提醒。仅有单点报价时继续取所需明细；仍取不到则写明来源缺口和受影响判断。
-3. 在[输出模板](output-template.md)逐股记录结果，核对每个应查代码都有一行。证据足够才可记“已检查未触发”。缺数按受影响条件标“检查不完整”，其他已成立的信号照发。按股去重后汇总应查数、有报价数、已完成信号核验数及剩余缺口。整组核验缺失属于采集或执行故障，应主动提醒。正常波动及重复信号只留记录。
+1. Derive the securities due this round from the selected list, market, trading day and session. Match market and code against the previous corresponding records. Recover valid flagged lows and signal states for each security.
+2. After the market snapshot, retrieve each stock's intraday path, completed short-interval price and volume, evolving VWAP, time-aligned peers and applicable prior-day financing data. Apply existing conditions to assess reclaims, lighter-volume retests, higher lows, changes in relative performance and remaining room to nearby resistance. Independent quote evidence suffices to report a first break of a flagged low. With only a point quote, keep seeking required detail. If still unavailable, document the source gap and affected judgments.
+3. Record one row per expected code in the [output template](output-template.md). Use “checked, no trigger” (已检查未触发) only with sufficient evidence. Mark missing conditions **check incomplete** and send other established alerts. Deduplicate by security, then count expected securities, available quotes, completed signal checks and remaining gaps. Proactively flag group-wide absence of verification as a collection or execution failure. Log ordinary fluctuations and repeat signals without alerting.
 
-## 独立港股观察
+## Independent Hong Kong observation
 
-直接选定的港股独立判断接近、确认和首次失效。核对本地交易日历、币种、成交额与股数单位、复权与同段同业；个股核心报价缺失时，该信号待核。港股市场宽度、IV、融资类数据逐项注明当地来源、时点、覆盖、定义及可比性，经核验才使用。缺背景数据时列出受影响的判断，已独立成立的个股提醒照发。内地 ETF 的 IV、沪深市场宽度及 A 股融资余额不能填入港股对应字段。单列执行性，核对该证券的交易及交收规则、交易单位、费用和使用者实际条件。此扩展用于观察，策略效果有待独立验证。
+Assess approach, confirmation and first invalidation independently for directly selected Hong Kong stocks. Verify local calendar, currency, turnover and share units, adjustment basis and time-aligned peers. Missing key stock quotes leave the signal pending. Use Hong Kong breadth, IV and financing-related data only after documenting and verifying each local source, timestamp, coverage, definition and comparability. List judgments affected by missing context and still report independently established stock alerts. Never fill Hong Kong fields using mainland ETF IV, Shanghai/Shenzhen breadth or A-share margin balances. Assess executability separately against the security's trading and settlement rules, trading unit, costs and actual user constraints. This observational extension requires independent validation.
 
-## 合成验收
+## Synthetic acceptance cases
 
-synthetic: true。以下为流程示例，不是真实行情。
+synthetic: true. These examples illustrate the process without real quotes.
 
-- 三只应查证券均取得报价及市场背景，分时明细首次请求失败。继续尝试核验后，甲有足够证据确认回踩，乙已完整检查且未触发，丙仍只有单点报价。记录“应查 3，有报价 3，完成核验 2”；提醒甲，列明丙的回踩判断检查不完整。若三只最终均只有报价，则列出三只缺口，报告本轮逐股核验失败。
-
-- 只选万科 A 及盘中、午后两项时，仅登记这两个任务。重复请求先核对已有登记。若另选万科港股，A 股收盘后仅在港股仍交易时继续其观察，两份收盘结论各有截止时刻。
-- 仅选龙湖集团时依港股日历运行。若核实首次跌破已提示低点，当次报告失效；若港股 IV 历史不足，同时写「检查不完整，港股 IV 历史分位未知」。若连个股报价也已过期，首次破位待核。
-- 宿主没有持久调度能力时，回报可执行的单次检查；已有监视器暂停时，阅读技能或完成研究均不触发恢复。
+- All three securities due have quotes and market context. The first intraday-detail request fails. On retry A has enough evidence to confirm a retest, B is fully checked without a trigger and C still has only a point quote. Record “3 due, 3 quoted, 2 verified”. Alert on A and mark C's retest check incomplete. If all three end with quotes only, list each gap and report failure of per-security verification this round.
+- If only Vanke A (万科 A) and the intraday and pre-afternoon tasks are selected, register just those two tasks. Check existing registrations before handling a repeat request. If Vanke's Hong Kong listing is also selected, continue after the A-share close only while Hong Kong still trades. Record separate cutoffs for the two closing conclusions.
+- For Longfor Group (龙湖集团) alone, use the Hong Kong calendar. On a verified first break of a flagged low, report invalidation that round. If Hong Kong IV history is insufficient, also report “check incomplete, Hong Kong IV historical percentile unknown” (检查不完整，港股 IV 历史分位未知). If the stock quote itself is stale, leave the break pending verification.
+- If the host lacks persistent scheduling, report available one-off checks. Neither reading the skill nor finishing research resumes a paused monitor.

@@ -1,48 +1,48 @@
-# 公开示例：易中天
+# Public example group — Yi Zhong Tian (易中天)
 
-这是一组公开交易证券的观察示例，用来说明 [流动性修复技能](../SKILL.md) 怎么套到具体名称上。它不是持仓，不含成本或成交，也不含任何历史价位。价位会过时，所以不写进本页。真正填写时另用私人计划卡，并按当时的日期重标区域。
+These listed securities illustrate [liquidity repair](../SKILL.md). This page contains no positions, costs, fills or historical price levels. Levels go stale. Mark zones afresh with current dates on a private plan card.
 
-对应的可解析配置是 [config.example.yaml](config.example.yaml)。那份配置没有启用调度。
+The [machine-readable example configuration](config.example.yaml) has no active scheduling.
 
-## 名称
+## Securities
 
-| 代码 | 名称 | 在本示例中的角色 |
+| Code | Local name | Role here |
 | --- | --- | --- |
-| 300308 | 中际旭创 | 示例中的目标证券 |
-| 300502 | 新易盛 | 示例同业 |
-| 300394 | 天孚通信 | 示例同业 |
-| 399006 | 创业板指 | 可选对照。可以不做 |
+| 300308 | 中际旭创 | Target |
+| 300502 | 新易盛 | Peer |
+| 300394 | 天孚通信 | Peer |
+| 399006 | 创业板指 | Optional ChiNext Index comparator |
 
-这三只一起被称作「易中天」，只表示这一次光模块观察的公开示例组。它不是所有行业的固定名单，也不是普遍规则。
+The nickname 易中天 identifies this optical-module example group only. Choose peers for each sector and case.
 
-## 两件不同的收盘工作
+## Two distinct closing checks
 
-不要把它们写成同一个已部署任务。
+Neither check is deployed here.
 
-**原始形态提醒。** 只对目标证券，在收盘完成后看阶段放量和长下影是否同时出现。没有固定倍数。上影过长或收盘低于开盘，就降级。普通交易日可以不发这条提醒。不发提醒不等于没有风险。三只证券不会因为这条原始规则而自动各做一遍成交量简报。
+**Original pattern alert.** After the completed close, look only at the target for locally elevated volume and a long lower wick together. No fixed multiples apply. Downgrade an excessively long upper wick or a close below the open. Ordinary days may pass silently. Silence cannot establish safety. This rule alone does not initiate volume reports for all three stocks.
 
-**后续的每日三只量能对照。** 自 2026-11-13 起，预期在每个沪深交易日收盘后，用同一种单位和同一种近 20 日算法，对照 300308、300502、300394 的成交量。这是扩展，不是原始提醒。本仓库没有把它做成程序，也没有一个正在运行的任务会在 15:15 产出结果。15:15（Asia/Shanghai）只是历史计划时点。
+**Later daily volume comparison.** From 2026-11-13 the requested extension compares volumes of 300308, 300502 and 300394 after each Shanghai/Shenzhen trading day using common units and the same 20-day method. The historical target of 15:15 Asia/Shanghai does not imply a running job or guaranteed result.
 
-近 20 日是否包含当日、停牌怎么计、复权口径、十字星比例，在示例配置里保持未解决。未解决就不计算倍数。若某项判断依赖这些口径，总结论必须包含「检查不完整」，并列出受影响的判断。不得写成风险已经排除。
+The configuration leaves today's inclusion in the 20-day window, suspension treatment, adjustment basis and doji ratio unresolved. Do not compute multiples with unresolved inputs. If any judgment depends on an unresolved choice, include **check incomplete** (检查不完整) overall and list the affected judgments. Never infer safety.
 
-## 同业怎么看
+## Peer comparison
 
-对三只证券，以及在选用创业板指时对指数，比较同一段已完成的 5 分钟和 15 分钟：方向、回踩高点、回踩低点。不只比较当日涨跌幅。
+Compare directions, pullback highs and lows across the same completed 5-minute and 15-minute windows for all three stocks and the index if selected. Daily returns alone are insufficient.
 
-三只一起转弱，记成板块风险。只有 300308 转弱，记成个股背离。新易盛和天孚通信仍在同步创新低时，不把中际旭创的单独反抽写成压力已经过去。中际旭创新高而另外两只不跟，或它明显弱于创业板指，作为补充警示。指数不是必选；不用指数时，写明本次未对照。
+Record simultaneous weakness as sector risk and isolated weakness in 300308 as stock-specific divergence. If 新易盛 and 天孚通信 still make new lows together, a solitary bounce in 中际旭创 cannot establish that pressure has passed. Flag new highs in 中际旭创 without peer confirmation or marked underperformance against the ChiNext Index as supplementary warnings. State explicitly if the index was omitted.
 
-## 区域只示范构造，不给数字
+## Constructing zones without fixed prices
 
-若私人记录要标中际旭创的候选区域，只使用本轮急跌以来的交易台阶：
+For 中际旭创 mark only dated trading areas associated with the current sharp decline on the private record.
 
-1. 近端：最近一次阶段放量日的开、收、高，当作当时正在消化的第一层障碍。
-2. 下一层：急跌前若干个交易日里重叠出现的低点和收盘带。
-3. 更远的一层：再往前一个已经失守的交易带。只有上一层已经有盘面支持，这一层才增加观察价值。
+1. Nearby obstacle being absorbed — the open, close and high of the most recent locally high-volume day.
+2. Next layer — overlapping lows and closing ranges in several sessions before the decline.
+3. Farther layer — an earlier lost trading band. It gains relevance only after price action supports the preceding layer.
 
-核对附近日线缺口是否已经回补。已回补的缺口不再用来论证「缺口必补」。没有逐价成交数据，这些区域不是筹码峰，也不是必达目标。本页故意不写价格。
+Check whether nearby daily gaps have filled. A filled gap provides no argument that a gap must fill. Without price-by-price volume data these zones cannot identify volume peaks. They carry no guaranteed targets. Prices are deliberately omitted.
 
-## 融资与失败
+## Financing and failures
 
-早盘约 09:00（Asia/Shanghai）看的是上一交易日融资，允许大约 15 分钟来回。没公布就记缺数，三只证券都不要被写成「融资已经钝化」。净偿还不能识别强平。钝化不是净偿还每天都变少。余额不必降到零。绝对余额和占流通市值的比例分开；该比例不是账户杠杆或强平压力。本页不附带融资历史数字。
+Around 09:00 Asia/Shanghai, allowing roughly 15 minutes either way, check the prior trading day's financing. If unpublished, record the gap and do not claim easing in any of the three. Net repayment cannot identify forced liquidation. Easing requires neither a monotonic decline in net repayment nor a zero balance. Separate absolute balance from its ratio to float value. That ratio measures neither account leverage nor liquidation pressure. This example provides no historical financing figures.
 
-任一核心字段缺失、过期、单位冲突或来源不一致，总结论必须包含「检查不完整」，并列出受影响的判断。不是「已知没有风险」。
+Missing or stale core fields, conflicting units or disagreeing sources require **check incomplete** overall and a list of affected judgments. Never treat them as proof of safety.

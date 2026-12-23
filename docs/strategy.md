@@ -1,204 +1,152 @@
-# 短线观察纪律
+# Short-term observation discipline
 
-- 版本：2026-11-27
-- 变更记录：[CHANGELOG.md](../CHANGELOG.md)。2026-11-12 是本文首次公开写入的日期，不是当前版本。先前公开纪律正文是 2026-11-23.1。更早的公开纪律正文是 2026-11-14.3。入口说明仍是 2026-11-14.4。情景比较仍是 2026-11-14.5。盘前收集方法仍是 2026-11-23。
-- 性质：原创的分析纪律和数据检查流程，用于观察、保护参考和复盘
-- 窗口：数个交易日至数周
-- 检验状态：尚未经过事前冻结规则之后的多事件、多标的、样本外和交易成本检验。因此不能称为已验证的盈利策略，也不能当作自动执行条件
+- Version: 2026-11-27
+- [History](../CHANGELOG.md). First published on 2026-11-12. Previous editions were 2026-11-23.1 and 2026-11-14.3. Entry notes remain at 2026-11-14.4, scenario comparison at 2026-11-14.5 and pre-open collection at 2026-11-23.
+- This original research and data-checking process covers observation, protective references and review over several trading days to several weeks.
+- No rules frozen in advance have passed a multi-event, multi-security, out-of-sample test with costs. Do not claim profitability or automate execution.
 
-本文把内容分成三类。
+Sections 1–8 define agreed, versioned decision boundaries and check order. Section 9 lists unvalidated manual choices. Section 10 explains why external trading rules are excluded. Analysis and alerts confer no authority to place orders or increase exposure. Leave material unknowns open.
 
-1. **已约定纪律。** 第 1 节到第 8 节。这是已经认可、可以版本化的决策边界和检查顺序。
-2. **未验证参数。** 第 9 节。可以当作人工观察时的参数示例，不得称为客观有效规律。
-3. **外部检索。** 第 10 节。检索过的外部材料没有采纳。本文不收录链接和那些材料里的买卖规则，避免被误认为已经采用。
+## 1. Scope
 
-这里只分析和提醒，不授权下单或加仓。无法从当次已确认的事实里得到的重大参数，不擅自补造。
+Study A-share liquidity repair after a sharp fall, protect existing positions and review closed trades. No edge, live data service, automatic trading or general cross-market applicability has been established. Identify any overseas names as specific anchors or peers. The original host's three private routines are absent from a clone. Data adapters would be separate work and none ship here.
 
-## 1. 定位
+Use one [trade record](trade-record.md) in this order.
 
-这套纪律用于三件事：急跌之后数个交易日到数周的 A 股流动性修复观察、已有仓位的动态保护，以及交易结束后的复盘。
+1. User input — window, thesis, security and cutoff.
+2. Evidence — verify sources and completed prices.
+3. Entry or observation — test selling pressure, support and remaining room against the written conditions.
+4. Hold or exit — assess existing positions only.
+5. Review — append after the trade ends.
 
-支持范围停在这里。它不是已经验证的优势，不是实况数据产品，不会自动交易，也不是其他市场的通用短线框架。其他市场没有在这里检验。境外名称只作为当次写明的外部锚或同业。原创环境里的三条私人例程只属于那个宿主：本仓库没有它们的定义，克隆之后也不包含它们。本文件的分析步骤与日后可能另写的数据适配分开；现在没有适配器。
+At each check answer separately whether data are sufficient, fresh and consistent, whether structure still supports this thesis, and whether the plan remains executable under current rules. Never collapse these into one pass.
 
-一次观察按这个顺序写：使用者输入，证据，入场或观察，持有或退出，复盘。输入是当次窗口、假设、证券和截止时间。证据先核对来源和已完成的价格。入场或观察只回答这次是否按写下的条件看卖压、承接和剩余空间。持有或退出只回答已有仓位。复盘在结束后另写。同一份 [交易记录](trade-record.md) 上，每次检查分开回答三件事：数据是否足够、是否仍新、是否一致；结构是否仍支持当次假设；按当前规则，计划是否还能执行。三问不并成一次通过。
+Keep long-term value research outside this repository. Form independent hypotheses. Improving long-term earnings cannot confirm a short-term price move, and a bounce cannot prove value. Separate storage, one successful trade and frequent intraday sampling establish no statistical advantage. Checking at intervals does not convert a multi-day position into high-frequency trading.
 
-长期价值分析和短线修复必须各自建立假设。数日之内的价格确认，不能用长期盈利改善来代替。价格反弹，也不能当成价值已经被证明。
+An undervaluation or overselling observation also needs an explicit horizon and hypothesis, price structure, peers and risk constraints. Neither a large decline nor cheap valuation establishes entry or a separate validated method.
 
-本流程不用于高频交易，也不用于自动下单。短线观察独立于长期价值研究；本仓库不存放价值研究材料。把两类问题分开，是为了避免默认框架串台。分开存放不会让这套纪律变得更有效，也不会自动得到已经验证的胜率。
+Record the multi-day thesis separately from today's execution signals. Losing intraday volume-weighted average price (VWAP) or one failed rally alone need not invalidate the whole thesis. Apply prewritten exits. Preserve triggered invalidations across skill edits and later reformulations of the thesis.
 
-观察定位可以包括流动性修复，也可以包括事先写明窗口和假设之后的低估或错杀观察。后者仍要用价格结构、同业和风险约束来检验，不能把「跌得多」或「估值低」直接当成买点。这个范围是观察定位，不是另一套已经验证的规则。
+## 2. Fundamentals during the holding window
 
-一次成功的交易不能证明存在统计优势。盘中按固定间隔查看，只是观察频率。它不会把数日持仓变成高频交易，也不会自动提高胜率。
+Check for sudden material adverse developments inside the window. Never dismiss one because structure looks strong. Do not silently require long-term earnings revisions to stabilize or supply constraints to ease before entry.
 
-数个交易日至数周的流动性修复假设，和当日的执行信号，分开记录。当日成交均价失守，或一次冲高失败，单独出现时，不据此宣布整段假设已经失效。事先写明的退出条件仍然有效。已经触发的失效保留：不能事后涂掉，也不能靠更新技能文字或改口假设来撤销。这些仍是未经回测的观察边界，不是已验证优势。
+Use the [pre-open check](../skills/pre-open-overnight-risk-check/SKILL.md) for calendars, overseas sessions and news relevant through an explicit impact chain. Include favorable official notices too. News supplements pressure, peers and support. Collection is unvalidated and supplies no live feed.
 
-## 2. 持有窗口内的基本面
+Morning coverage ends at its cutoff. For positions held through lunch, [recheck official policy and material news](../skills/liquidity-repair/SKILL.md) before afternoon trading. This information check cannot confirm a buy, addition or hold, or reverse an exit already triggered. If missed, include **check incomplete** and identify affected judgments.
 
-数日到数周的观察，不把更长时间线的基本面变量当作入场确认。例如盈利预测是否停止下修、物料或供给约束是否缓解，都不能无理由地变成短线入场门槛。
+Keep announced rules, policies and institutional changes on the calendar until effective or the position is flat. Trading the announcement removes novelty only. Watch the final trading day before implementation for positioning and funding changes. The reminder cannot confirm entry or holding and does not broaden the fundamentals test.
 
-基本面在这里主要做一件事：检查持有窗口内有没有突发的重大负面。反过来，短期价格结构也不能用来忽视已经出现的重大突发风险。
+Measure remaining room against historical trading zones before the fall. Do not infer a target from future earnings.
 
-开盘前的日历、海外时段和新闻核对，用 [盘前隔夜风险检查](../skills/pre-open-overnight-risk-check/SKILL.md)。那份技能按当期假设和影响链收集事项，方向偏正向的正式通知也收入，不代替卖压、同业和价格承接，也不是实时新闻接口。它还没有有效性检验。当日午间才发布的官方信息，不由那一次开盘前检查覆盖。仓位需要跨过午休继续持有时，下午开盘前按 [流动性修复](../skills/liquidity-repair/SKILL.md) 补核一次官方政策与重大新闻。这是信息检查，不是新的买入、加仓或继续持有确认，也不撤销已经触发的退出。未做该项检查时，总结论包含「检查不完整」，并列出受影响的判断。
+## 3. Write the assignment first
 
-已正式公布但尚未到生效日的规则、政策或制度安排，留在本次持有窗口的观察日历上，直到实际生效或仓位已经平掉。公告已被目标市场交易，只说明它不再是「新冲击」，不是从日历撤下的理由；生效前最后一个交易日仍要观察。该日历提醒可能的资金条件变化或提前布局，不是入场或继续持有的确认。本节对持有窗口内突发重大负面的基本面界限没有改。
+Create a [plan](templates/trade-plan.md) for each observation. Include the window, multi-day thesis, distinct intraday signals, finite review times, time exit, disconfirming evidence, purpose (observation, review or protection), security and market, planned size, actual cost, financing, risk budget and trading restrictions.
 
-剩余空间看的是急跌前的历史交易区域，不是长期盈利能够兑现到哪个价位。目标价不用长期盈利来推定。
+Keep names, peers, zones, sampling intervals, dates, record location and alert method specific to the case. Mark missing material inputs explicitly.
 
-## 3. 每次开始时先写明任务
+## 4. Verify data and sessions
 
-每次观察单独写一份计划，至少包括：
+Check symbol, trading date, quote time, session and delays. Separate regular close, after-hours, overnight and quotes while cash markets are shut. Cross-check critical anomalies independently. Align adjustment, shares versus lots, turnover units and currency. Compute VWAP as traded value divided by shares traded after conversion. Never substitute an arithmetic average of sampled prices.
 
-- 持有窗口
-- 数个交易日至数周的交易假设，以及与之分开的当日执行信号
-- 有限的复核时点和时间退出
-- 反证
-- 本次是观察、复盘，还是为已有仓位维护保护参考
-- 证券及市场
-- 计划仓位、实际成本、是否融资、风险预算、交易限制
+Only completed bars confirm. A forming bar or live tick can warn. Never claim unseen minute paths, order books or flows.
 
-上述具体证券、同行、价格区域、采样周期、起止日期，以及记录放在哪里、用什么方式提醒，都只属于这一次，不升格成普遍规则。空白字段见 [交易计划卡](templates/trade-plan.md)。
+For missing, stale, asynchronous or conflicting evidence or unresolved conventions needed by a judgment, include **check incomplete** (Chinese **检查不完整**) in the overall result and list affected judgments. This includes the 20-day window, suspensions, price adjustment and doji ratios when relevant. Lower confidence or “cannot confirm” alone is insufficient. Never rule out risk.
 
-重大参数如果当次材料里没有，就写成缺项，不补造。
+## 5. Zones, price, volume and peers
 
-## 4. 核验数据与时段
+Assess fading supply, continuing support and room to historical zones together.
 
-下结论之前先核对：证券代码、交易日期、行情时间、所处交易时段、报价是否延迟。常规收盘、盘后、隔夜，以及现货已经休市时的报价，要分开写，不能混成同一条价格。
+### 5.1 Mark zones before reading reactions
 
-关键异常用独立来源交叉核实。复权口径、成交股数或手数、金额单位和币种保持一致。成交均价用成交额除以成交股数，并核对单位；不用若干价格的简单平均代替。
+Use dated trading areas, prior highs and lows, and gaps. Check whether gaps have filled. These are candidate resistance and support zones with no guarantee of a return or fill. Require market evidence at the nearer zone before giving the next more weight. Build the sequence from dated trades around this decline using the [skill](../skills/liquidity-repair/SKILL.md). Do not import case levels into general rules.
 
-只使用已经完成的 K 线做确认。当前这根尚未走完的 K 线，以及实时跳动的价格，只能作为预警。
+Without volume by price, a daily bar cannot reveal positions accumulated at each price or a precise concentration peak. Never raise a target on an already filled gap or infer one from the year's high or a fixed retracement fraction.
 
-数据缺失、过期、时间不同步或来源互相矛盾，或某项判断所依赖的计算口径仍未解决（包括近 20 日窗口、停牌、复权和十字星比例，只要该项判断要用到它们），总结论必须包含「检查不完整」，并列出受影响的判断。不得写成风险已经排除。不得只用「降低置信度」或单独的「无法确认」代替「检查不完整」。没有拿到的分钟路径、买卖盘或资金流，不声称已经看到。
+### 5.2 Selling pressure, support and room
 
-## 5. 区域、价量与同业
+Look for net margin repayments to stop accelerating materially relative to recent large repayments, and for bad news to stop producing persistent new lows. For stabilization, check also that rallies have not brought back large net margin buying. Repayments need not shrink daily. There is no fixed amount. Heavy net buying warrants caution only.
 
-短线观察围绕三项，三项要一起看：
+Margin balances usually become available the next morning for the previous trading day (T+1). They provide lagged corroboration only. They cannot reveal minute flows or independently confirm exhaustion. Net repayment cannot distinguish voluntary repayment, discretionary sales and forced liquidation. A falling balance cannot establish that liquidation is over. Continued observation does not require zero balance. See the [skill](../skills/liquidity-repair/SKILL.md) for fields, the planned check around 09:00 and blocking missing data.
 
-1. 卖压是否减弱。
-2. 承接是否还在。
-3. 急跌前的历史交易区域还剩多少空间。
+When relying on balance trends, inspect about one to two years and record actual pages read and date reached. Unfinished pagination, mismatched dates or uncertain coverage require **check incomplete** for that judgment. Separate absolute balances from balances relative to free-float market value. Price changes move the ratio independently of principal. It measures neither account leverage, collateral ratios nor liquidation pressure. Historical percentiles give no bottom probability. Net principal reduction differs from gross repayment turnover, sale proceeds and forced selling. Falling purchases, repayments or both may reflect easing pressure or weak demand. Do not infer which from the decline alone.
 
-### 5.1 先标记区域，再看反应
+Support is a sequence. Volume contracts on a pullback, lows hold, price clears the rebound high again and peers stabilize. One isolated rally is insufficient. A lighter pullback followed by a heavier rise is conditional evidence without proof of causality.
 
-候选阻力区和承接区，用有日期依据的历史交易区域、前高、前低和缺口来标记，并核对缺口是否已经回补。区域是候选，不是保证能够成交的价格，也不是必达目标。不能假定价格一定会回到某个旧区域。
+Use prior concentrations of trading and broken bases as candidate endpoints. Measure risk at failure of current support. Require market confirmation for both.
 
-前一层区域要先走出盘面支持，后一层区域才增加可信度。台阶按本轮急跌以来有日期的交易来标，不用年内高点反推应该涨回多少。构造方式见 [流动性修复技能](../skills/liquidity-repair/SKILL.md)，本仓库不保存某一日的价位。没有逐价成交数据时，不能把历史交易区叫做精确的筹码峰，也不能从整根日 K 线的成交量推断每个价位沉淀了多少持仓。已经回补的缺口，不能再用来论证「缺口必补」、从而抬高目标。年内跌幅的某个固定回撤比例，不能直接当成合理目标。
+### 5.3 Peers and volume
 
-### 5.2 卖压、承接与剩余空间
+Compare direction, pullback highs and lows, and relative performance for the security, peers and index over matched intervals. Separate synchronized strength, broad weakness and isolated weakness. Daily percentage changes alone do not show this.
 
-卖压减弱，可以同时看两件事：融资净偿还不再大幅加速；价格面对利空时不再持续创新低。这里说的钝化，是相对近期大额净偿还不再明显加速，并且价格上涨时没有重新出现大额净买入。它不是要求净偿还一天比一天更小，也没有金额门槛。大额净买入只提高警惕，不是入场条件。
+Verify decline, stabilization and renewed strength separately against actual minute paths. A single touch cannot confirm a level. Compare adjacent completed intervals of equal length or comparable historical observations at the same clock time. Rising cumulative volume alone is insufficient.
 
-融资余额是上一交易日的 T+1 滞后数据，通常到次日早上才看得到，只能作为滞后佐证，不能当成分钟资金流，也不能单独确认卖压已经结束。净偿还分不清主动还款、主动卖出和强制平仓。余额下降不等于强平结束。融资余额不必降到零，假设才允许继续观察。字段、约 09:00 的计划时点和缺数时不得通过，见 [流动性修复技能](../skills/liquidity-repair/SKILL.md)。
+## 6. Entry, holding and exit
 
-若假设用到余额趋势，查看大约一至两年的历史，并写下实际翻到的页数和覆盖到哪一天。页没翻完、日期对不上或覆盖不明时，这项判断的总结论必须包含「检查不完整」。绝对余额下降，和余额相对流通市值的比例，分开看。价格下跌会改变这个比例，比例变化不等于本金按同样幅度变化。该比例不是账户杠杆，不是担保品比例，也不是强平压力。余额在自身历史上的分位，不是见底概率。本金的净减少，不是偿还额的周转，不是卖出所得，也不是强制卖出。融资买入、融资偿还或两者一起变低，既可以是压力减轻，也可以是需求偏弱，不能单凭变低认定其中一种。
+Write entry trigger, invalidation, candidate target, time exit, size and fill constraints separately each time. Continued holding never implies a new entry at today's price. Do not loosen entry conditions to spend the budget or add near resistance. Patience cannot increase the written loss budget. Prefer smaller planned size for a wider structure supported by dated evidence. Never lower protection on the fly or average down to justify wider risk.
 
-承接指的是一整段行为：回落时成交缩减，低点不再下移，随后重新突破反弹高点，并且同业也能稳住。单独一个标的拉升，不算承接已经成立。缩量回踩、放量再涨，是条件性证据，不是因果关系的证明。
+Record finite reviews and the time exit in the plan. Changes to window or end time require user approval and an appended version. Skill edits change neither schedules already running nor frozen snapshots.
 
-剩余空间用急跌前的成交密集区和破位平台作为候选修复终点。风险用当前承接结构失效的位置来衡量。这些价位仍然只是候选，需要盘面支持。
+Never tighten a stop, ignore nearby resistance or inflate a target to manufacture a reward/risk ratio. Ratios describe scenarios only. Take-profit reasoning turns on continuing repair rather than a fixed gain. A failed reclaim requires a break, a blocked rebound and renewed weakness. A single print cannot establish it.
 
-### 5.3 同业与量能
+For entry assess pressure, pullback support, whether overnight shocks are still worsening, and whether remaining room after defining invalidation compensates for T+1, gaps, fees and financing. Neither the auction nor first bounce confirms entry. For holdings check whether repair continues. See the [operating checklists](../skills/liquidity-repair/SKILL.md).
 
-比较个股、同行和指数时，看同一区间里的方向、回踩的高低点以及相对表现，而不是只看当天的累计涨跌幅。板块同步走强、板块普遍偏弱、个股独自偏弱，三者要分开。
+Compare holding with selling now using future upside and downside from here. Original cost is not the baseline. Never invent probabilities. A break-even threshold is conditional. Raising the target lowers the computed threshold without proving that holding is better. Repeatedly relaxing the exit while waiting changes the comparison itself.
 
-下跌、止住、重新走强，用实际分钟路径分别核实。价格碰到某个位置一次，不等于该位置已经被确认。
+Use the [decimal comparison](hold-sell-compare.md) for fields and two-outcome scenarios only. Even with incomplete evidence one may illustrate the arithmetic, retaining **check incomplete** or **cannot estimate** for the real decision. Positive conditional increments confer no instruction to hold and create no entry or protection rule.
 
-量能只比较两种可比口径：相邻的、等时长的、已经完整的区间；或者历史上同一时点的可比数据。累计成交量本身变大，不等于放量。
+### 6.1 Trading rules and failed fills
 
-## 6. 入场、持有和退出分开
+Respect market rules. Account separately for A-share T+1, lot sizes, daily limits, gaps, taxes, fees, slippage and any margin interest. Record board-specific limits and minimum order size each time. Either missing makes sale feasibility **check incomplete** and prevents an executable verdict. A trigger guarantees neither a fill nor a loss cap. After a gap or limit-down never assume execution at the reference.
 
-每一次都分别写明：
+Do not split an indivisible trading unit. One ordinary sellable lot of 100 shares cannot be planned as two 50-share sales in ordinary auction trading.
 
-- 入场触发
-- 失效依据
-- 候选目标
-- 时间退出
-- 仓位
-- 可成交限制
+## 7. Dynamic protection
 
-已有仓位要不要继续持有，和当前价格适不适合新买入，是两件评估。继续持有，不等于这个价格仍然适合开新仓。不能为了把风险预算用满而放宽入场条件。阻力附近不作为再加仓的位置。更有耐心不扩大已经写下的损失预算。更宽的价格结构如果当次有日期依据，优先配更小的计划仓位。不临时把保护参考下移，也不用加仓摊低成本来换更宽的结构。
+After a new high use the prewritten confirmation method to identify a higher valid pullback low before raising protection. Do not mechanically adopt every bar low, lower the reference to tolerate losses, permanently use initial invalidation for profit-taking or assume the old price was available after a gap.
 
-时间退出和有限的复核时点写在当次计划里。改变持有窗口或结束时间，是使用者批准的新计划版本，留痕追加。技能正文更新不改已经在运行的查看安排，也不改已经写下的计划快照。
+Reassess actual post-gap structure. Distinguish a touch, sustained loss and failed reclaim. The first break in a sharp decline may warn immediately. Alert on the first breach of confirmed protection without waiting for another bar. Two short bars are an unvalidated noise filter and may never delay this warning. Do not suppress material risk for another confirmation. Alerts do not execute trades.
 
-不为了凑出一个固定的盈亏比而去缩窄止损、忽略近端阻力，或把目标抬高。盈亏比描述的是情景，不是收益承诺。
+The reference signals structural risk. One need not wait for it to consider exit and fills are uncertain. Without a confirmed higher valid low include **cannot raise the protective reference yet** (尚不可上移保护参考). Append old and new values, evidence time and grounds without rewriting previous findings. See the [skill](../skills/liquidity-repair/SKILL.md) for closing bars, shadows and volume averages.
 
-止盈不按「已经赚了几个百分点」来决定，而看这一轮修复是否仍在继续。所谓收不回，是指跌破之后出现反弹，反弹仍然受阻，然后再次转弱。盘中某一笔成交碰到价位，不算收不回。
+## 8. Records, communication and review
 
-入场要看卖压、回踩承接、隔夜冲击有没有仍在恶化，以及写下失效位置之后，剩余空间是否还值得承担 T+1、跳空、费用和融资成本。集合竞价或第一波反弹本身不是确认。已有仓位则看这轮修复是否还在继续。两类条件的操作清单见 [流动性修复技能](../skills/liquidity-repair/SKILL.md)，不在这里再列一遍。
+### 8.1 State and alerts
 
-比较「继续持有是否还值得」时，基准是现在卖出，以及从现在起还要再承担的上涨和下跌。基准不是当初的买入成本。没有可靠胜率时，不编造一个胜率来代替这个比较。按情景算出的盈亏平衡门槛，是假设下的门槛，不是已经测得的成功概率。把目标价抬高之后，算出来的门槛会变低；门槛变低，不能证明继续持有更划算。一边等待反弹，一边不断放宽退出，等待这件事的数学条件已经变了。
+Save plan version, source, quote time, confirmed structure, candidate and confirmed protection, latest alert and evidence. Use only initial baseline, structure intact, weakening support, structure broken or insufficient data. Insufficient data still requires **check incomplete** and affected judgments. Never imply risk has cleared.
 
-这一段的记录字段和十进制演算见 [持有与现在卖出的情景比较](hold-sell-compare.md)。那一页不另写一套入场或保护参考规则。两结果演算可以在证据不完整时写出，真实结论仍是「检查不完整」或「无法估计」。正的条件增量不是继续持有的指令。
+Alert on material changes only. Suppress duplicates. Reset intraday data on a new trading day while retaining necessary plan and alert history.
 
-### 6.1 交易规则与无法成交
+Define horizon, sessions, lunch, non-trading days and end conditions in advance. Apply the afternoon check in section 2. No indefinite monitoring or scheduled task is created here. For separately arranged checks the record keeper writes start and end times. Sampling and delays preclude real-time hard stops. Preserve existing schedules and snapshots, appending only user-approved changes to the window.
 
-必须遵守所在市场的规则。以 A 股为例，需要单独计入：T+1、整手、涨跌停、跳空、税费、滑点，以及融资利息（若这次使用融资）。适用板块的涨跌幅限制和最小申报单位由当次写明。这两项未填时，卖出可行性是「检查不完整」，不得把计划写成按现行规则可以执行。触发某个价格，不能承诺一定卖得出，也不能保证损失不会超过某个数。跳空或跌停之后，不得假设保护参考价已经成交。
+### 8.2 Conclusions
 
-最小交易单位不可拆分。若可卖数量只有 1 手（A 股普通情况下为 100 股），不能计划在普通竞价里拆成两笔各卖 50 股。
+Use plain language matching the user (plain Chinese for Chinese requests). State cutoff, observations, implications for the original thesis and next condition. Prefer full judgments such as “structure still supports continued observation” (结构尚可，可继续观察) over color codes. Give data, structure and execution separate lines in the [record](trade-record.md). Never pass a new purchase across a blocking gap.
 
-## 7. 已有仓位的动态保护
+Separate facts, explanations and unvalidated parameters. Do not present stale quotes as current advice.
 
-上涨并形成新高之后，先按这一次事先写明的结构确认方法，认出一个更高的、有效的回踩低点，然后才上移保护参考。
+### 8.3 Review
 
-下面几种做法不采用：
+After closure append actual fills, all costs including slippage, taxes, fees and financing, maximum favorable and adverse excursions, exit reason, deviations, missed trigger prices and failed fills. Use the [review card](templates/review.md).
 
-- 把每一根 K 线的最低点机械地当成新的保护位
-- 为了继续容忍亏损，把保护参考悄悄下移
-- 把当初买入时的失效位永久当成止盈线
-- 跳空开盘后，仍假设还能在旧参考位成交
+Record process failures such as missing a noon release or prematurely dropping an effective date. Never use subsequent prices to rewrite the agreed exit. Version any rule change separately and retain prior text.
 
-跳空之后按实际结构重新评估。价格触及、价格持续失守、反抽失败，分别陈述，不并成同一句话。
+Discuss statistical edge only after freezing rules in advance and testing multiple events and securities out of sample with costs and failed fills.
 
-急跌中的首次破位就可以发出预警。已经确认的保护参考第一次被跌破，也可以立即提醒，不必为了再等一根确认 K 而压住。连续两根短周期 K 线只是未验证的降噪参数，不能用来推迟这次提醒。重要风险不因为还想再等一次确认而被压住。预警是提醒，不是自动交易指令。
+## 9. Unvalidated parameters
 
-保护参考是结构风险提示，不是必须守到才可以考虑退出的卖出价，也不保证能在该价成交。没有确认出更高的有效回踩低点时，结论包含「尚不可上移保护参考」。保护参考如果更新，记录旧值、新值、证据时间和依据，并追加到记录里，不改已经写下的旧结论。收盘形态、影线和均量的操作字段见 [流动性修复技能](../skills/liquidity-repair/SKILL.md)。
+The following manual examples and alert conventions have not passed those tests. None constitutes a universal rule or automatic execution default.
 
-## 8. 记录、表达与复盘
+- Two completed five-minute bars for tentative stabilization, failed reclaim or duplicate suppression. Never delay the first protection warning.
+- Fixed multiples or amounts for extreme volume, long lower shadows, large net buying or repayment.
+- Fixed percentage stops, holding days or staged prices.
+- Fixed 15- or 30-minute shock absorption periods.
+- Fixed 2R or 3R targets or any universal price.
+- Five-minute polling or a mandatory pullback after breakout.
+- Profit or loss on any closed trade.
+- External trading rules discussed in section 10.
+- Case-specific zones and protection, including the [300308 record](cases/300308-2026-11.md).
 
-### 8.1 状态与提醒
+## 10. External research
 
-按当次计划保存：计划版本、信息来源、行情时间、已经确认的结构、候选保护位、已经确认的保护位、最近一次提醒及其证据。
-
-状态只用这几类：首次基线、结构尚可、承接转弱、结构破坏、数据不足。状态写成「数据不足」时，总结论仍然必须包含「检查不完整」，并列出受影响的判断。不得写成风险已经排除。
-
-只在重要变化时提醒，同一事件不重复提醒。交易日切换时，重置盘中数据，同时保留仍然需要的计划和提醒历史。
-
-事先写明监控期限、交易时段、午休、非交易日怎么处理，以及什么条件算结束。已有仓位且当日还要跨过午休时，午休结束、下午开盘前补核官方新闻，步骤在 [流动性修复技能](../skills/liquidity-repair/SKILL.md)。本文不建立无限期监控，也不因此新增定时任务。若另外安排定时查看，起止由负责保存记录的人单独写下。查看存在采样间隔和执行延迟，不能充当实时的硬止损。技能正文更新不改那些已经在运行的查看，也不改已经写下的计划快照。持有窗口若要改变，另记一版，并由使用者批准。
-
-### 8.2 怎么写结论
-
-用读者能直接看懂的中文写四件事：截至什么时间，观察到什么事实，这对原来的交易假设意味着什么，下一项要观察的条件是什么。
-
-优先使用完整说法，例如「结构尚可，可继续观察」。不用「偏绿」这类颜色简称代替判断。数据、结构和执行分三行写。阻断性缺口下，不得写成新买入已经通过。字段见 [交易记录](trade-record.md)。
-
-事实、解释和未验证参数分开写。过时的行情不写成当前的交易建议。
-
-### 8.3 事后复盘
-
-交易结束后另行记录：实际成交、全部成本、最大有利波动、最大不利波动、退出原因，以及相对计划的偏离。全部成本包括滑点、税费和融资利息；没有按触发价成交、或者无法成交的情形一并写上。空白字段见 [复盘卡](templates/review.md)。
-
-复盘不以后见之明修改原来的规则。复盘可以记录过程缺陷，例如漏看午间已公布信息，或过早撤下待生效日历。不得用后来的价格路径改写当时已经约定的退出计划。规则如果变更，另作留痕，保留变更前的文字。
-
-只有在事先冻结规则，并完成多事件、多标的、样本外检验，且检验包含交易成本和无法成交情景之后，才讨论是否存在统计优势。
-
-## 9. 未验证参数
-
-本节只是人工观察时用过或讨论过的参数示例，以及为了减少来回提醒而设的人工约定。它们没有经过多事件、多标的、样本外和交易成本检验，不得写成客观有效规律，也不得写成默认的自动执行条件。
-
-- 用连续两根已经完成的 5 分钟 K 线作为确认。它可以讨论初步站稳或收不回，不能用来推迟首次保护破位提醒，也不是已证明的优势
-- 「天量」「长下影」「大额净买入或净偿还」的任何固定倍数或金额
-- 固定百分比止损、固定持有天数、分批价格阶梯
-- 把冲击消化写成固定等待 15 分钟或 30 分钟
-- 固定使用 2R 或 3R
-- 把某一个单独的价格位当成普遍规则
-- 盘中每 5 分钟检查一次
-- 用两根 5 分钟 K 线来减少重复提醒
-- 突破之后必须再看到回踩，才算进一步确认
-- 任何一次已经结束的交易的盈亏
-- 外部材料中的具体买卖规则（见第 10 节，那些规则没有采纳）
-- 某一次、某一个标的、某一日的历史交易区和保护参考。它们只属于当时那张计划卡。公开案例里的价位同样不是普遍门槛，见 [300308 过程记录](cases/300308-2026-11.md)
-
-## 10. 外部检索
-
-整理本纪律时检索过一些公开的短线材料。它们没有采纳为本仓库的规则，本文不收录这些链接，也不转写其中的买卖条件，避免被理解成已经选用。
-
-本文件没有加入这些材料之外的第三方规则、指标或案例。
+Public short-term material reviewed during drafting was never adopted. Links and trade conditions are deliberately omitted to avoid implying endorsement. No additional third-party rules, indicators or cases were introduced here.

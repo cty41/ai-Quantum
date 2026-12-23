@@ -1,182 +1,148 @@
 ---
 name: pre-open-overnight-risk-check
-description: "盘前隔夜风险检查（Pre-open Overnight Risk Check）。支持按所选市场启用 A 股或港股开盘前新闻检查。在 A 股、数日至数周的流动性修复观察中，于本地开盘前核对交易日历、上一完整海外时段，并把常规收盘、盘后与期货的时间戳分开。新闻只补充卖压减弱、同业一致性和价格承接，不代替它们。已公布但尚未生效的规则须保留至生效日，不能仅因公告已交易就从日历撤下。当日午间发布不由本次开盘前检查覆盖。核心数据缺失、过期、冲突，或所需口径未解决时，总结论必须包含「检查不完整」，列出受影响的判断，不得写成风险已经排除。这是完整克隆里的检查流程，不是实时行情接口、调度器或下单程序。"
+description: "Check overnight risk, official notices, news and market sessions before the local open (盘前隔夜风险检查、盘前新闻、开盘前检查、隔夜风险、公告核查). Select A shares or Hong Kong separately. For A-share liquidity repair over several days to weeks, verify the calendar and last completed overseas session. Timestamp regular closes, after-hours trades and futures separately. News supplements selling pressure, peer agreement and price support. Keep announced rules until effective or the position is flat (until the observation window ends for watch-only cases), even if already traded. Midday releases need separate coverage. For missing, stale, conflicting or unresolved core evidence, say check incomplete (检查不完整), identify affected judgments and never claim safety. Requires a complete clone. No feed, scheduler or orders."
 ---
 
-# 盘前隔夜风险检查
+# Pre-open overnight risk check
 
-Pre-open Overnight Risk Check。技能目录名是 `pre-open-overnight-risk-check`。
+Use `pre-open-overnight-risk-check` manually or with an agent. Answer in the user's language unless asked otherwise. 中文提问默认用中文，沿用中文字段和结论，保留原始引文。Use **complete** (完整) or **check incomplete** (检查不完整) for coverage. Preserve the source language of quotations and label any translations.
 
-这是一份给人执行、也可以交给代理按步骤执行的检查流程，服务 A 股、数个交易日至数周的流动性修复观察。它不是其他市场的通用短线框架。它核对开盘前能够查到的日历、上一完整海外交易时段，并按当期假设和四条影响链收集可能改变早盘判断的事项。方向偏正向的正式通知同样收入，不因「不是突发重大负面」而丢掉。境外涨跌只作为当次写明的外部锚，不换成那些市场的交易框架。
+For an A-share liquidity-repair hypothesis over several trading days to several weeks, check the calendar, the last completed overseas session and developments available before the local open. Use the hypothesis and four channels of impact below to identify information that might change the morning assessment. Include relevant favorable official notices even if they would fail a screen for sudden major bad news. Overseas moves serve only as explicit external reference points. Do not import other markets' trading frameworks.
 
-它不是已经接通的实时新闻或行情集成，不附带付费接口，也没有调度器。名义上的开始钟点由调用方另给，不保证到点有结果，更不保证先于别人发现。流程不下单，不预测黑天鹅，也不把「卖在最高点」当作目标或已经发生的结果。
+This procedure has no live news or price integration, paid connection or scheduler. The caller supplies a nominal start. Never guarantee delivery at that time or discovery ahead of others. Do not place orders, predict black swans or aim for or claim a sale at the high.
 
-价格纪律见 [docs/strategy.md](../../docs/strategy.md)。本检查只补充卖压是否减弱、同业是否一致、价格承接是否还在，不能代替这三项，也不因此改变已约定的持仓、加仓或退出规则。当日结构、收盘量能和融资仍用 [流动性修复](../liquidity-repair/SKILL.md)。顺序是先做本检查，再做那一项。盘中或午休才发布的官方信息，不由本开盘前检查自动覆盖；仓位跨午休时，由流动性修复流程在下午开盘前另行补核。本技能不因此新增盘中定时任务。
+Follow the [price discipline](../../docs/strategy.md). News only supplements fading selling pressure, peer agreement and price support. It cannot replace those checks or change agreed rules for holding, adding or exiting. Run this check first, then use [liquidity repair](../liquidity-repair/SKILL.md) for same-day structure, closing volume and financing. This check does not automatically cover intraday or lunchtime announcements. For positions held through lunch, liquidity repair requires a separate official-news check before afternoon trading. Do not create an intraday schedule.
 
-仓库里的这份写成于 2026-11-13。它不能被说成已经指导了更早一笔、在 2026-11-12 报告的卖出。原创环境里的同名私人副本不属于本仓库，克隆不会带上它，也不会因本文件更新而改变。见 [维护说明](../../docs/maintenance.md)。本技能与数据适配分开；现在没有适配器。
+This repository version dates from 2026-11-13. It could not have guided the sale reported on 2026-11-12. A private copy with the same name in the original environment is outside this clone and unaffected by edits here. See [maintenance](../../docs/maintenance.md). Keep analysis separate from data adapters. None are included.
 
-输出遵守 [证据约定](../../docs/evidence-contract.md)，并追加到同一份 [交易记录](../../docs/trade-record.md)。数据、结构、执行三问分开回答。数据最长龄期只使用调用方当次写下的值；仓库不另设一个已验证的默认分钟数。超过该值、无法判断龄期，或核心数据缺失、冲突、所需口径未解决时，按数据不可用处理：总结论必须包含「检查不完整」，列出受影响的判断，不得写成风险已经排除。和调用方把假设、证据、决定谈清楚的方式见 [短线观察对话原则](../short-term-dialogue-principles/SKILL.md)；本检查的必试渠道和结论用语不变。
+Follow the [evidence contract](../../docs/evidence-contract.md). Append to the same [trade record](../../docs/trade-record.md). Answer data, structure and executability separately. Use only the caller's maximum data age for this run. There is no validated default in minutes. If age is unknown or excessive, core data are missing or conflicting, or a required comparison basis remains unresolved, treat the affected data as unavailable. The overall conclusion must include **check incomplete** (检查不完整) and list the affected judgments. Never imply that risk has been ruled out. Follow the [dialogue principles](../short-term-dialogue-principles/SKILL.md) for discussing evidence, hypotheses and decisions without changing the required sources or conclusion wording.
 
-可以写一节「外部或隔夜事件观察」，只记录已经取得的来源和时点。知道隔夜下跌，不等于当时能够在高点卖出，也不等于必须在开盘卖出。这不是新闻监听，本阶段也不另建技能。`examples/acceptance/` 里较早的四则仍用「完整 / 检查不完整」说明核心项是否齐备；「完整」不是放行。新的三问走查在 [合成例](../../docs/examples/synthetic/README.md)。
+In **External or overnight events** record only sources and times actually obtained. An overnight decline proves neither that an earlier sale at the high was possible nor that a sale at the open is mandatory. This section adds no listener or separate skill. The first four [acceptance examples](examples/acceptance/01-complete-run.md) use coverage labels alone. Complete coverage grants no clearance. See the [three-question walkthroughs](../../docs/examples/synthetic/README.md).
 
-独立选择港股或启用早盘、午后新闻时，按[分市场监控](../liquidity-repair/monitoring.md)确定当地日历、来源与截止。下文 A 股示例适用于内地观察；直接选定的港股以该证券自身为新闻影响对象。
+For independently selected Hong Kong securities or morning and afternoon news checks, use [market-specific monitoring](../liquidity-repair/monitoring.md) for the local calendar, sources and cutoff. The A-share examples below apply to mainland observations. Assess news about a selected Hong Kong security for its impact on that security itself.
 
-## 在完整克隆里使用
+## Use in a complete clone
 
-支持的用法是在本仓库的完整克隆中、从本文件所在位置阅读本目录。指向 `../../docs/` 的链接只有留在这个位置才有效。不要把本目录复制到私人技能文件夹当作安装。本仓库没有安装脚本。普通的 Cursor 或其他代理不会因为仓库根目录有 `skills/pre-open-overnight-risk-check/SKILL.md` 就自动安装本技能。[llms.txt](../../llms.txt) 只做导航，不自动加载，也不授予权限。
+Read this directory in place. Links to `../../docs/` depend on that layout. Do not copy the folder into a private skills directory as an installation method. There is no installer. Cursor and other ordinary agents do not automatically install this skill from `skills/pre-open-overnight-risk-check/SKILL.md`. [llms.txt](../../llms.txt) is navigation only and grants no permissions or automatic loading.
 
-阅读本目录不会创建定时任务。原创环境里的私人例程不在本仓库中，克隆之后也不存在。阅读或更新本技能时，不要修改那些私人例程。
+Reading the skill creates no schedule. Private routines from the original environment are absent from this clone. Do not modify them when reading or updating this skill. Keep run-specific inputs out of general rules. See the [public example configuration](examples/config.example.yaml).
 
-调用方每次还要另给观察名单、持有窗口、截止时间、证据存放处和接收人。这些不写进通用规则。公开示例只在 [examples/config.example.yaml](examples/config.example.yaml)。
+## Collect the required inputs
 
-## 开始前先收齐输入
+For each missing item, record a gap without inventing a value. Include **check incomplete** (检查不完整) in the overall conclusion, name affected judgments and never imply safety.
 
-缺任何一项，就在输出里写成缺口，不要补造。总结论必须包含「检查不完整」，并列出受影响的判断。不得写成风险已经排除。必填项如下。
+- Watchlist with security, market and role for each entry (subject, external reference or peer).
+- The specific holding window within several trading days to several weeks.
+- The original trading hypothesis against which news will be assessed.
+- Delivery cutoff with time zone.
+- Evidence location and recipients supplied for this run only. Keep private identities, positions, fills, keys and local paths out of the record.
 
-- 观察名单：证券、市场、各自角色（观察标的、外部锚或同业）
-- 持有窗口：数个交易日至数周中的这一次区间
-- 原交易假设：新闻要对照的那句话
-- 截止时间：调用方要求交付的时间，带时区
-- 证据存放处和接收人：只记调用方当次给的位置和对象。记录正文不写私人身份、私人仓位、成交、密钥或本机路径
+For foreign securities in an A-share check, specify reference or peer before checking the exchange calendar. Never mechanically convert a foreign return to an A-share opening move.
 
-名单里若有境外证券，先写明它是外部锚或同业，再核对它的交易所日历。境外涨跌不机械换算成 A 股开盘涨跌。
+## 1. Verify calendars and the last completed overseas session
 
-## 1. 核对日历和上一完整海外时段
+Use official exchange or regulator schedules for the local and relevant overseas markets. Check holidays and exceptional closures. A weekday need not be a trading day.
 
-用交易所或监管机构公布的开市安排，核对本地市场和相关海外市场。公历上的工作日不等于开市日，节假日和临时休市都要看。
+Find the **last completed regular session** overseas. Look further back across exchange holidays. Apply the market's local daylight-saving rules, e.g. `America/New_York` for US Eastern time. Do not assume a constant UTC offset.
 
-海外侧要找出**上一完整常规交易时段**，而不是日历上的「昨天」。若中间有交易所假日，完整时段要再往前找。夏令时按该市场的本地时区处理，例如美国东部使用 `America/New_York`，不要全年固定一个与 UTC 的时差。
+If the local market is closed, report that there is no corresponding open today. Do not turn overseas moves into forecasts for the next trading day.
 
-本地市场若当日休市，结论是当日没有对应的开盘可检查。不要为了凑一份隔夜简报，把海外涨跌写成下一交易日的开盘预测。
+Information first published after the cutoff is outside this run and does not count as a miss. Carry it to the next pre-open window and check whether the target market has already traded on it. Do not add weekend or intraday schedules.
 
-检查截止之后才发出的消息，不视为该次遗漏。把它留给下一个开盘前窗口，并核对它是否已被目标市场交易过。不要因此新增周末或盘中定时任务。本技能不自带定时器。
+The public A-share example uses Asia/Shanghai, with a nominal start of 08:30 on an exchange trading day and a target record before the 09:15 opening call auction. Verify holidays first. Even a separate routine scheduled for 08:15–08:30 may queue. No output at 08:30 is guaranteed.
 
-示例里的钟点是 Asia/Shanghai 的公开说明，不是本文件的内置闹钟：名义上可在 A 股开市日 08:30 开始，并希望在 09:15 集合竞价前留下记录。执行前仍要核对 A 股假日。08:30 是开始目标，不是完成保证。别处的例程即使安排在 08:15–08:30 启动，也可能排队延迟。不保证 08:30 有输出。
+## 2. Separate sessions, timestamps and comparison bases
 
-## 2. 把会话、时间戳和比较基准分开
+Give each price its own row. Never combine the following as a single overnight change.
 
-每条价格单独写明属于哪一种，不能混成一个「隔夜涨跌」：
-
-| 会话 | 比较基准 |
+| Session | Comparison basis |
 | --- | --- |
-| 常规收盘 | 上一完整常规时段的收盘，对应该市场自己的前一完整常规收盘 |
-| 盘后 | 同一交易日的常规收盘。盘后成交稀疏时写明稀疏，没有成交就记缺口 |
-| 期货 | 该合约自己的参照，例如前结算。写明合约。期货价格不是股票的盘后价 |
+| Regular close | Last completed regular close against the preceding completed regular close in that market |
+| After hours | Same trading day's regular close. Flag sparse trading and record a gap when no trades occurred |
+| Futures | Identify the contract and its own reference, e.g. prior settlement. Never use futures as an after-hours stock quote |
 
-每条都记录原始时间及其时区，并给出 Asia/Shanghai 的对照显示。检索时间、截止时间、实际交付时间也按同样方式保留原始时区和上海对照。
+Retain each original timestamp and time zone alongside Asia/Shanghai. Do the same for retrieval time, cutoff and actual delivery. Use completed sessions for confirmation. An unfinished price can only serve as an alert, never as a confirmed close.
 
-只使用已经完成的会话。未走完的价格只作为预警，不写成已确认收盘。
+## 3. Verify quotes
 
-## 3. 行情来源
+Prefer a licensed source the caller is authorized to use and can actually open this time. Record its name and retrieval time. Never assume access. Otherwise use verifiable public pages.
 
-优先使用调用方**当次确实能够打开**的、已获授权的许可行情源，并记下来源名称和检索时间。没有这种授权，就不假设它存在。
+1. Search only to locate candidate URLs.
+2. Open the direct quote or article page. Read the price, session and time on the page.
+3. Record retrieval time, final URL, success or failure and whether the full page or only a summary was visible.
 
-否则使用可核验的公开页面，步骤是检索，再打开**直接页面**：
+Search snippets, titles and caches cannot establish a current price. Record a gap for an inaccessible direct page. Never invent an access result. Documentation cannot serve as an access log.
 
-1. 检索只用来发现候选地址。
-2. 打开报价或文章的直接页面，读页面上的价格、会话和时间。
-3. 记下检索时间、最终打开的地址，以及看到的是整页还是摘要。
+The [source guide](sources.md) distinguishes exchanges, third parties and terminals. It lists candidates only. Use paid terminals only with legitimate access. Never bypass paywalls or share credentials.
 
-搜索结果里的摘要、标题和缓存页，都不是最新价格。打不开直接页面，就记缺口。
+## Collection principles
 
-候选入口、交易所与第三方的差别、付费终端的界限，写在 [sources.md](sources.md)。那里的名称是候选，不是本仓库已经接通的接口。付费终端只有在调用方合法可用时才使用。不绕过付费墙，不共享登录。
+Apply all four principles together and maintain the effective-date calendar.
 
-若当次真的去打开页面，必须把访问状态写进记录：打开的是哪个直接地址、检索时间、成功或失败。没有打开过的页面，不编造成功结果。本技能的文档本身不代替这一记录。
+1. **Search broadly.** Check the list and market-wide official notices. Generate searches from the current hypothesis and three standing themes below. Go beyond ticker searches and give equal weight to confirming and contrary evidence.
+2. **Screen by impact.** Evaluate the hypothesis and exactly four channels of impact — selling pressure, funding conditions, industry demand and material risk. Classify effects as strengthening, weakening or neutral. A speaker or news category alone does not qualify an item. Omit macro remarks without a relevant link.
+3. **Check the original.** Verify wording, context and first public time. Use media only to discover leads. Distinguish statements, formal rules and implementation. Softer rhetoric does not repeal a rule. An endorsement establishes neither reinstatement nor a change in governance.
+4. **Document coverage.** Record successes and failures. An unsuccessful search cannot establish absence. Never describe an inaccessible page as “no risk observed” or “this did not happen.”
 
-## 收集原则
+**Effective-date calendar.** Keep announced rules and policies on the calendar until they take effect or the position is flat. For watch-only cases without a position, track pending measures through the end of the observation window. If the market has already traded on an announcement, exclude it as a fresh shock but retain the date. Flag possible funding changes or advance positioning, including on the last trading day before effectiveness. Do not dismiss it as old news, authorize a purchase or continued holding from it, or cancel an exit already triggered.
 
-四条原则一起用。
+Use only three standing themes for searches — market trading and margin financing/securities lending rules (市场交易与两融制度), export controls and tariffs (出口管制与关税), and public remarks by relevant officeholders (相关岗位公开发言). Generate other terms from the current hypothesis. Update roles by event, without a celebrity roster. The caller supplies the watchlist. Never hard-code securities, prices or sizes in the general skill.
 
-1. 广泛发现，避免先入为主。既看观察名单，也看市场整体的正式通知。检索从当期假设和下面三条站立主题生成，不只搜证券代码。正证与反证同等对待。
-2. 按对当期假设或影响链的影响筛选，不按人物或新闻类别分类。影响链只有四条：卖压、资金条件、行业需求、重大风险。筛选结果写加强、削弱或中性。与假设无关的宏观讲话不进简报。人物讲话只是信息载体。
-3. 回到原话、语境和首次公开时间核实。媒体只用于发现线索。分清口头表态、正式规则和实际执行。口头缓和不是废止规则。人物支持不是复职，也不是已经改变的公司治理事实。
-4. 留下覆盖证据。查过哪些来源、哪里失败，都要记。没查到不等于没有这件事。打不开页面不能写成「未见风险」或「没有这件事」。
-5. 已正式公布但尚未生效的规则或政策，在生效日到来前须保留在观察日历上。公告已被目标市场交易，只排除其作为本次「新冲击」，不构成从日历撤下的理由。该日历用于提醒可能的资金条件变化或提前布局，不是自动买入或继续持有的依据，也不撤销已触发的退出条件。生效前最后一个交易日仍要提示，不得只写「旧闻已消化」后将其撤下。
+### Required coverage audit
 
-站立主题只留三条：市场交易与两融制度；出口管制与关税；相关岗位公开发言。其余检索词由当期假设生成。相关岗位按当期事件滚动，不维护名人清单。通用技能不固化股票、价位或仓位。具体名单由调用方提供。
+Attempt every channel on each run. In the [output template](output-template.md) mark each obtained, unavailable or downgraded (已取到 / 未取到 / 降级). Use this list to audit coverage, independently of impact screening.
 
-必试渠道是覆盖审计，不是分类框架。每次都要尝试，并在输出模板里逐项写已取到、未取到或降级：
+- Notice boards of the Shanghai, Shenzhen and Beijing exchanges and the China Securities Regulatory Commission during the lookback window. Always attempt Beijing.
+- Announcements, suspensions and resumptions, and investor relations for each subject and caller-selected peer.
+- Prior trading day's regular close and published after-hours prices for designated core overseas companies in separate rows.
+- At least one independent newswire (财联社, 上证报 or 新华财经). Syndication does not provide independent verification. Return to official originals for important conclusions.
+- Public remarks relevant to the current roles and event. Prefer official releases, full interviews and press conference transcripts.
 
-- 上交所、深交所、北交所、证监会在回溯窗口内的通知公告栏。北交所每次必试。
-- 观察公司及调用方指定同业的公告、停复牌与投资者关系页。
-- 指定海外核心公司的上一交易日正常时段收盘，以及已公布盘后。两者分列。
-- 至少一家独立电讯，财联社、上证报或新华财经均可。转载不算独立验证。重要结论仍回到官方原文。
-- 与当期岗位和事件相关的公开发言。优先官方发布、完整采访或记者会逐字稿。
+A major overseas story never ends the search. Include favorable official changes such as margin rules and assess their effect. Index futures are optional. Include them only with a reliable quote, contract, timestamp and basis. Missing futures alone do not make coverage incomplete. If any required channel is unavailable, mark the entire check **check incomplete** (检查不完整) and still report verified findings.
 
-不能因为已经看到一条重大海外新闻就结束其余渠道。官方规则即使方向偏正向，例如两融制度调整，也要收入，并按影响链判断加强、削弱或中性。期指只在合约、时点和比较基准明确且有可靠报价时选列，不是核心必查；期指缺口不单独把整份检查写成不完整。任一必试渠道未取到，整份检查写「检查不完整」，已取到的内容仍要报告。
+Keep the user brief short. Put detailed coverage in the template. Do not trade or modify private routines.
 
-发给使用者的简报要短。完整覆盖清单写在 [output-template.md](output-template.md)。技能不下单，不擅自修改私人例程。
+## 4. News and leads
 
-## 4. 新闻与线索
+Check issuer relations pages or newsrooms, original exchange and regulatory releases and traceable mainstream reports. Include items that could affect the hypothesis or morning assessment through a channel above, including favorable notices. Never turn long-term earnings projections or supply narratives into opening conditions.
 
-沿来源指南检查公司投资者关系或新闻室、交易所和监管机构的原始发布，以及可追溯的主流报道。收入的是可能改变当期假设，或经由卖压、资金条件、行业需求、重大风险中某一条影响链影响早盘判断的事项，包括方向偏正向的正式通知。长期盈利预测或供给故事不改写成开盘条件。
+For each item record event time (use “not stated on page” if absent), first publication, article update, retrieval, caller cutoff and actual delivery separately. Keep original zones and Asia/Shanghai equivalents.
 
-每条材料分开记录这些时间，并保留原始时区，同时给出 Asia/Shanghai 对照：
+Use first publication even for a morning reprint. Exclude pre-window releases from new overnight events. The evidence log may note the excluded reprint. Exclude events already traded as fresh shocks. Preserve pending dates in the archive. Apply the effective-date calendar above, including the last trading day before effectiveness.
 
-- 事件发生时间（页面若没写，就记「页面未载明」，不补造）
-- 首次发布时间
-- 文章更新时间
-- 本次检索时间
-- 调用方截止时间
-- 实际交付时间
+Keep social posts as unverified leads. Two copies of one wire, notice or press release count once. Independence requires another original document or separately sourced original reporting. Attach original links and list missing links, inaccessible pages and inconsistent times as gaps.
 
-旧闻被今晨转载，仍按首次发布时间判断。首次发布早于本次窗口的，从「隔夜新事件」里剔除，但可以在证据里注明「看见转载，已剔除」。已被目标市场交易过的不作为本次新冲击。若该安排的生效日尚未到来，仍须作为待生效事项保留在观察日历上，并在生效前最后一个交易日（或调用方持有窗口仍覆盖该日时）提示可能的资金条件变化或提前布局，不得只写「旧闻已消化」后将其撤下。待生效事项即使已不是新冲击，存档仍保留生效日，直到实际生效或调用方持有窗口结束。
+A price drop cannot prove bad news about a particular company or person. Require a verifiable original before attributing an event. Do not backfill information first available after cutoff or count it as a miss.
 
-社交帖只作为未核实线索，不能当作事实。同一电讯、同一公告或同一原稿的两个转载页，只算一次，不是相互印证。独立来源指另一份原始文件、另一则由出处自己采写的报道，而不是第二个转载站。
+For remarks, preserve exact words, context and first public time. Label direct quotation, interpretation, effective rule and pricing inference separately. When the original is unavailable, state evidence quality and downgrade it.
 
-输出要附上原始链接。没有链接、页面打不开或时间对不上，写进缺口。
+## 5. Materiality and conclusions
 
-价格下跌本身不能证明某一家公司或某一个具体的人发生了某则不利消息。先有可核对的原始发布，再谈这条消息；不能用跌幅反推故事。截止之后才出现的信息，不得回填进截止前的结论，也不算该次遗漏。
+Explain the lookback window, access to an original or traceable source and the effect on the current hypothesis or a named channel. Justify materiality. Never present arbitrary price thresholds as backtested. Avoid untested thresholds, probabilities, sizing and trade instructions. News cannot authorize entry.
 
-发言类材料要记下原话、语境和首次公开时间，并标明它是原话、解读、已生效规则还是定价推断。无法取得原文时，写明证据层级并降级。
+Separate facts, unverified leads and implications into three sections. Limit implications to strengthening, weakening or neutral effects. Use only these coverage conclusions.
 
-## 5. 实质性，以及不能写的结论
+- **Complete (完整).** All core items and required channels have direct pages or authorized sources, full timestamps and comparison bases, and explained conflicts. If nothing material was found, use “Within [sources checked and accessible this run], as of [cutoff], no verifiable item was found that would change the current hypothesis or any of the four channels of impact.” In Chinese use “在〔当次已查且能打开的来源〕内、截至〔截止时间〕，未见可核验的、会改变当期假设或四条影响链的事项。” Never extend that statement beyond those sources or that cutoff.
+- **Check incomplete (检查不完整).** Apply when core quotes or calendars are missing, stale or conflicting, a required direct page did not open, a required channel is unavailable or a necessary basis remains unresolved. Include the literal **check incomplete** or **检查不完整** in the overall conclusion, name each affected judgment and report what was obtained. Never claim “no risk,” “no material news,” “no risk observed,” or that risk has been ruled out.
 
-判断一条材料是否进入简报时，写出理由：它是否落在回溯窗口内，是否来自已打开的原始或可追溯来源，以及它加强、削弱还是中性地影响当次已经写明的假设或四条影响链中的哪一条。重大程度是有理由的判断。不把任意涨跌阈值写成已经回测有效的策略。
+Do not infer safety in unchecked areas. Even complete news coverage only supplements the independent price and volume assessment of selling pressure, peer agreement and support under the [discipline](../../docs/strategy.md).
 
-不使用未经检验的数值门槛、概率、仓位或买卖指令。不把海外涨跌机械对应为 A 股开盘涨跌。有新闻不等于入场。
+## 6. Delivery window
 
-事实、未核实线索、对假设的含义，分成三节写。含义只说明对原假设或影响链的加强、削弱或中性，不构成委托。
+Try another candidate only within the caller's window. At cutoff deliver verified facts, unverified leads and all gaps, then stop. Log queue delays, page failures and conflicts in the same record. Do not defer delivery indefinitely for retries. Record nominal start and actual delivery separately even when late.
 
-结论只用两类：
+## 7. Deduplication and evidence
 
-- **完整。** 本次要求的核心项和必试渠道都已取到直接页面或已授权来源，时间戳和比较基准齐全，冲突已经解释。若没有看到会改变当期假设或四条影响链的事项，必须写成：「在〔当次已查且能打开的来源〕内、截至〔截止时间〕，未见可核验的、会改变当期假设或四条影响链的事项。」这句只覆盖已经检查并且当时能够打开的来源，以及该次截止时间。
-- **检查不完整。** 核心行情或核心日历缺失、过期、互相冲突，直接页面没有打开，任一必试渠道未取到，或该项判断所需口径仍未解决。总结论必须包含「检查不完整」，并列出受影响的判断。此时不得写成「无风险」，也不得写成「无重大新闻」，也不得写成「未见风险」，也不得写成风险已经排除。已取到的内容仍要报告。
+Use a stable key combining original ID (notice number, wire ID or canonical URL) and first publication time. Publish one merged item per event. Reposts add no new facts. The evidence index may keep the retrieval history with URLs, times and outcomes. Exclude identities, private positions, fills, accounts, keys, private delivery addresses and local paths.
 
-未检查的范围保持沉默，不升格为安全。
+## 8. Output
 
-新闻即使完整，仍然只是卖压减弱、同业一致性和价格承接之外的补充。这三项仍按 [纪律正文](../../docs/strategy.md) 用价格和成交量单独观察。
+Complete the [single template](output-template.md). Keep the brief short and the full audit, downgrades and quotations in that record. Include pending effective dates and current implications in the brief even if the announcement is old. Where complete coverage produced no material findings, limit the statement to checked sources and cutoff. Do not claim safety or coverage of future midday releases.
 
-## 6. 交付窗口
+All [acceptance examples](examples/acceptance/01-complete-run.md) are synthetic. Never cite them as market records. Cases 01–04 cover calendars, sessions, stale quotes and deduplication. Cases 05–08 cover continued official checks despite major overseas news, remarks versus repeal or reinstatement, post-cutoff information and a failed required notice board.
 
-在调用方给的截止时间之前，可以改用来源指南中的下一个候选。这是窗口内的备用，不是无限重试。
+## Limits and future evaluation
 
-截止时间到达时，交付已经核对的事实、未核实线索和全部缺口，然后停止。排队、页面失败或来源冲突，都写进同一份记录，不把交付推迟到一份永远完不成的重试之后。
+No live push, exchange, Yahoo, wire or terminal connection is included. No scheduler, timing guarantee or priority over the market. Leave external routines untouched. Do not place or recommend specific trades, size positions, predict black swans, rule out unseen events, claim a sale at the high or present a check as a validated edge.
 
-实际交付时间可能晚于名义开始时间。记录两者，不要把开始目标改写成已经准时完成。
-
-## 7. 去重和证据
-
-同一事件使用稳定的去重键：原稿标识（公告号、电讯号或规范链接）加上首次发布时间。转载不新开一条事实。
-
-对外输出只保留合并后的一条。证据索引可以保留检索历史：何时打开过哪个地址、当时的访问结果。索引不收录个人身份、私人仓位、成交、账户、密钥、私人接收地址或本机路径。
-
-## 8. 输出
-
-按 [output-template.md](output-template.md) 填写。简报保持短。必试渠道覆盖审计、降级和原文留在该模板，不另写第二份正式模板。若观察日历上仍有尚未生效的已公布安排，简报须一并列出生效日与当前含义，即使它已不是新冲击。无重大事项且必试渠道已取到时，短报仍限定在本次已检查来源和截止时点内，不声称排除所有风险，也不把当日午间尚未发生的发布算进这次覆盖。
-
-合成验收例子在 `examples/acceptance/`，全部不是真实行情或真实新闻，不能当作市场记录引用。01 至 04 仍说明日历、会话、过期行情和旧闻去重。05 至 08 说明覆盖审计：正式规则不被一条海外新闻跳过、发言不写成规则已废止或已复职、截止后的发言不是该次遗漏、必试公告栏未取到时结论为「检查不完整」。
-
-## 明确不做
-
-- 不内置实时推送，不声称已经连接交易所、雅虎、通讯社或付费终端
-- 不包含调度器，不保证某个钟点产出，不保证先于市场或其他人
-- 不修改调用方别处的运行例程
-- 不下达、不建议具体买卖，不给出仓位
-- 不预测黑天鹅，不把未出现的事件写成已经排除
-- 不声称卖在最高点
-- 不把一次检查的结果写成已经验证的优势
-
-## 日后若讨论有效性
-
-当前没有做过有效性检验。若以后要做，须先冻结规则，只使用带时间戳、且在截止当时已经存在的证据，跨多个事件和多个名称做样本外检验，并计入 T+1、滑点、税费、融资利息，同时避免用事后才知道的信息改写当时的判断。在此之前，本流程只是检查纪律。
+This process has not been validated. Future evaluation would require frozen rules, timestamped evidence available by each cutoff and out-of-sample tests across multiple events and securities. Account for T+1, slippage, taxes, fees and financing interest. Never revise earlier judgments using hindsight.

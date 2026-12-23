@@ -1,18 +1,18 @@
-# 示例：部分卖出
+# Example of a partial sale
 
-合成示例，不是真实成交，也不是交易建议。数字均为演示。
+Synthetic example. All figures are illustrative. No actual fills or trading advice.
 
-> 用户：记一笔：11 月 20 日 300308 卖 400 股，130。
+> User — Log a sale of 400 shares of 300308 on November 20 at 130.
 >
-> 代理：先列出未平回合让你选：
+> Assistant — Choose from the open trades.
 >
-> - `2026-11-18-300308-a`｜300308 中际旭创｜买入 2026-11-18｜权重 30%
+> - `2026-11-18-300308-a` | 300308 中际旭创 | Bought 2026-11-18 | Weight 30%
 >
-> 对应这一笔吗？卖出时权重仍是 30% 吗？佣金、印花税、过户费齐全吗？
+> Is this the matching purchase? Was the weight still 30% at sale? Do you have commission, stamp duty and transfer fee?
 >
-> 用户：对，权重 30%。佣金 2，印花税 2.6，过户费 0.05。
+> User — Yes, 30%. Commission 2, stamp duty 2.6, transfer fee 0.05.
 >
-> 代理：卖出日 2026-11-20 晚于买入日 2026-11-18，满足 T+1。写完后剩余 600 股，回合未平，只进逐笔表，不进汇总。
+> Assistant — The sale on 2026-11-20 follows the purchase on 2026-11-18, satisfying T+1. With 600 shares remaining, the trade stays open. It appears in the transaction table only and is excluded from closed round-trip totals.
 
 ```text
 python3 scripts/live_log.py add --ledger private/live-log.json \
@@ -21,6 +21,6 @@ python3 scripts/live_log.py add --ledger private/live-log.json \
   --shares 400 --commission 2 --stamp-duty 2.6 --transfer-fee 0.05 --note "减仓"
 ```
 
-> 代理：已写入 `2026-11-20-300308-b`。未平笔数会显示 1，已平回合和收益汇总不变。
+> Assistant — Recorded `2026-11-20-300308-b`. The open count will show 1. Closed trades and return totals remain unchanged.
 
-回到 [技能](../SKILL.md)。
+Return to the [skill](../SKILL.md).

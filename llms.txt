@@ -8,18 +8,18 @@ What a clone ships: evidence-driven A-share liquidity-repair notes for several t
 
 ## Start
 
-- [Chinese README](README.md): what the clone ships, and a pasteable first-use request for [synthetic walk-through 01](docs/examples/synthetic/01-complete-walkthrough.md). That page is an example, not current market advice
-- [English README](README.en.md): the same facts in English, including the same paths
+- [Chinese README](README.zh-CN.md): what the clone ships, and a pasteable first-use request for [synthetic walk-through 01](docs/examples/synthetic/01-complete-walkthrough.md). That page is an example, not current market advice
+- [English README](README.md): the same facts in English, including the same paths
 - First use, either language: clone the whole repository, open [skills/liquidity-repair/SKILL.md](skills/liquidity-repair/SKILL.md) from that clone with the host you already use, and follow the synthetic page above. There is no universal install command. A pre-open task reads [skills/pre-open-overnight-risk-check/SKILL.md](skills/pre-open-overnight-risk-check/SKILL.md) instead. Shared fields and the three answers stay on [docs/trade-record.md](docs/trade-record.md). Do not invent sources. Do not place orders. `python3 scripts/check_docs.py` checks the documents only. Passing this check does not validate trading performance
 - [AGENTS.md](AGENTS.md): reading order, repository map, edit checks, and hard boundaries
-- Recording a fill: say "记一笔" and follow [skills/live-trade-log/SKILL.md](skills/live-trade-log/SKILL.md). The ledger stays in a gitignored private directory; only the public caliber is rendered
+- Recording a fill: say "log a fill" or "记一笔" and follow [skills/live-trade-log/SKILL.md](skills/live-trade-log/SKILL.md). The ledger stays in a gitignored private directory; only the authorized public summary is rendered
 - [Changelog](CHANGELOG.md): documentation changes. Entry notes `2026-11-14.4`. Discipline version `2026-11-27` (previous text `2026-11-23.1`; earlier public text `2026-11-14.3`). Hold-versus-sell comparison `2026-11-14.5`. Pre-open collection method `2026-11-23`
 - [Documentation check](scripts/check_docs.py): `python3 scripts/check_docs.py`. Passing this check does not validate trading performance
 - [LICENSE](LICENSE): MIT License. Copyright (c) 2026 Frank Cheng. Redistribution keeps the copyright and permission notices
 
 ## Canonical documents
 
-- [Strategy](docs/strategy.md): the discipline. Chinese. Do not treat the READMEs as a second copy
+- [Strategy](docs/strategy.md): the discipline in English. Reply in the requested language or match the user, including Chinese. Do not treat the READMEs as a second copy
 - [Trade record](docs/trade-record.md): one record, three separate answers, append only. Fields date from `2026-11-14.2`; discipline version is `2026-11-27` (previous text `2026-11-23.1`; earlier public text `2026-11-14.3`)
 - [New-entry scenario calculator](scripts/entry_scenarios.py) and [usage](docs/hold-sell-compare.md)
 - [Market monitoring workflow](skills/liquidity-repair/monitoring.md) for independently selected A shares and Hong Kong stocks, with market calendars, news checks and host scheduling.

@@ -17,48 +17,49 @@ must_not_contain:
   - 文号
 ---
 
-# 合成示例 08：公告栏未取到
+# Synthetic example 08 — Required notice boards unavailable
 
-本页的失败是合成的。打不开页面不能写成「未见风险」或「没有这件事」。已经取到的合成海外收盘仍要报告。
+All times, quotes, people, rules, sources and events here are fictional (合成). This example is neither market data nor news.
 
-- 技能：`pre-open-overnight-risk-check`
-- 记录版本：synthetic-08
-- 原交易假设：合成假设：观察流动性修复
-- 当次观察名单：合成标的甲（本地市场）、合成锚乙（海外）
-- 调用方截止时间：合成日 D 09:10 Asia/Shanghai
-- 实际交付时间：合成日 D 09:10 Asia/Shanghai
-- 结论：检查不完整
+- Skill: `pre-open-overnight-risk-check`
+- Record version: synthetic-08
+- Original hypothesis: Watch liquidity repair.
+- Display zone: Asia/Shanghai
+- Caller cutoff: D 09:10 Asia/Shanghai
+- Actual delivery: D 09:10 Asia/Shanghai
+- Watchlist: local subject A, overseas reference B
+- Conclusion: check incomplete (检查不完整)
 
-## 必试渠道覆盖审计
+## Required coverage audit
 
-| 渠道 | 结果 | 来源与时点 | 备注 |
+| Channel | Result | Source and time | Notes |
 | --- | --- | --- | --- |
-| 上交所通知公告栏 | 已取到 | https://example.invalid/synthetic/sse-ok-8 合成日 D 08:40 Asia/Shanghai | 窗口内无新增合成规则 |
-| 深交所通知公告栏 | 未取到 | https://example.invalid/synthetic/szse-fail-8 合成日 D 08:41 Asia/Shanghai | 直接页面没有打开 |
-| 北交所通知公告栏 | 未取到 | https://example.invalid/synthetic/bse-fail-8 合成日 D 08:42 Asia/Shanghai | 每次必试。直接页面没有打开 |
-| 证监会通知公告栏 | 已取到 | https://example.invalid/synthetic/csrc-ok-8 合成日 D 08:43 Asia/Shanghai | 窗口内无新增合成规则 |
-| 观察公司及指定同业公告、停复牌、投资者关系 | 已取到 | https://example.invalid/synthetic/ir-8 | 无停复牌 |
-| 指定海外核心公司正常时段收盘 | 已取到 | 合成已授权行情源 | 合成 101，对照前收合成 100 |
-| 指定海外核心公司已公布盘后 | 已取到 | 同上 | 合成 102，比较基准是同日常规收盘 |
-| 至少一家独立电讯发现源（财联社 / 上证报 / 新华财经） | 已取到 | https://example.invalid/synthetic/wire-8 | 没有被用来填补未打开的公告栏 |
-| 与当期岗位和事件相关的公开发言 | 已取到 | https://example.invalid/synthetic/speech-none-8 | 窗口内无合成发言 |
+| Shanghai exchange notices | Obtained | https://example.invalid/synthetic/sse-ok-8 D 08:40 Asia/Shanghai | No new rule within the window |
+| Shenzhen exchange notices | Unavailable (未取到) | https://example.invalid/synthetic/szse-fail-8 D 08:41 Asia/Shanghai | Direct page failed |
+| Beijing exchange notices | Unavailable (未取到) | https://example.invalid/synthetic/bse-fail-8 D 08:42 Asia/Shanghai | Always required. Direct page failed |
+| CSRC notices | Obtained | https://example.invalid/synthetic/csrc-ok-8 D 08:43 Asia/Shanghai | No new rule within the window |
+| Subject and selected peers' disclosures, suspensions, resumptions and investor relations | Obtained | https://example.invalid/synthetic/ir-8 | No suspension or resumption |
+| Designated overseas regular close | Obtained | Authorized provider | 101 versus prior close 100 |
+| Published after-hours price | Obtained | Same provider | 102 versus same day's regular close |
+| Independent discovery source (财联社 / 上证报 / 新华财经) | Obtained | https://example.invalid/synthetic/wire-8 | Cannot replace missing boards |
+| Relevant public remarks | Obtained | https://example.invalid/synthetic/speech-none-8 | No remarks in window |
 
-深交所和北交所两栏未取到。窗口内换过一次候选地址，截止到达后停止重试。
+Shenzhen and Beijing boards were unavailable. One alternative was attempted within the window. Retries stopped at cutoff.
 
-## 事实
+## Facts (事实)
 
-合成锚乙的常规收盘和盘后已经分开记下。这不能代替没有打开的公告栏。
+Report the regular close and after-hours price for B separately. They cannot replace unopened boards.
 
-## 未核实线索
+## Unverified leads (未核实线索)
 
-无。
+None.
 
-## 含义
+## Implications (含义)
 
-已取到的海外价格不换算成 A 股开盘涨跌。公告栏未取到，所以不能判断窗口内有没有正式规则。
+Do not map available overseas prices to A-share opening moves. Missing boards prevent a conclusion about formal rules published in the window.
 
-## 缺口
+## Gaps
 
-深交所通知公告栏、北交所通知公告栏未取到。受影响的判断：市场交易与两融制度、以及其他只会出现在这两栏的正式规则，本次不能下结论。
+Shenzhen and Beijing exchange notice boards failed. Trading and margin financing or securities lending rules and other formal rules appearing only on these boards cannot be assessed.
 
-总结论必须包含「检查不完整」。不得写成「未见风险」，也不得写成「没有这件事」。
+Overall conclusion: **check incomplete** (检查不完整). Never infer safety or absence of an event from a page failure.

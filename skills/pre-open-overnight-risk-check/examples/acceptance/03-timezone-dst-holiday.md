@@ -18,83 +18,82 @@ must_not_contain:
   - 结论：无重大新闻
 ---
 
-# 合成示例 03：时区、夏令时与假日
+# Synthetic example 03 — Time zones, daylight saving and holidays
 
-本页的日历和钟点是合成假定，用来核对记录方式，不是某一真实交易周的行情或新闻。
+All times, quotes, people, rules, sources and events here are fictional (合成). This example is neither market data nor news.
 
-- 技能：`pre-open-overnight-risk-check`
-- 记录版本：synthetic-03
-- 持有窗口：合成窗口
-- 原交易假设：合成假设：只在本地开市日做开盘前记录
-- 当次观察名单：合成锚乙
-- 显示对照：Asia/Shanghai
-- 调用方截止时间：若本地开市，则为该日 09:10 Asia/Shanghai。本例本地休市，截止仍记录为合成日 H 08:50 Asia/Shanghai，因为调用方给了这个时刻
-- 实际交付时间：合成日 H 08:48 Asia/Shanghai
-- 名义开始时间：工作日 08:30 只是示例愿望。合成日 H 虽是公历工作日，但是本地假日
-- 结论：完整
+- Skill: `pre-open-overnight-risk-check`
+- Record version: synthetic-03
+- Original hypothesis: Produce pre-open records only on local trading days.
+- Display zone: Asia/Shanghai
+- Caller cutoff: H 08:50 Asia/Shanghai (09:10 on trading days)
+- Actual delivery: H 08:48 Asia/Shanghai
+- Holding window: synthetic window
+- Watchlist: overseas reference B
+- Nominal start: 08:30 on weekdays is illustrative. H is a weekday and a local holiday. The caller supplied a special cutoff for H.
+- Conclusion: complete (完整)
 
-## 日历与上一完整海外时段
+## Calendar and last completed overseas session
 
-- 本地市场：合成日 H 休市。依据为合成交易所日历 `https://example.invalid/synthetic/cn-calendar-closed`，页面写明休市。公历工作日没有被当成开市
-- 海外：合成假定周五休市。上一完整常规时段因此是周四，不是周五，也不把周四的数据标成周五收盘
-- 时区：America/New_York。本合成例假定周四处于夏令时，UTC−4
-- 常规收盘钟点的对照规则（不是报价）：
-  - 夏令时：周四 16:00 America/New_York = 周五 04:00 Asia/Shanghai
-  - 标准时：周四 16:00 America/New_York = 周五 05:00 Asia/Shanghai
-- 本例采用夏令时对照。若把 16:00 记成周五 05:00，该时间戳无效
-- 本地休市：当日没有 A 股开盘可检查。不把周四海外收盘写成合成日 H 的开盘结论
+- Local market closed (休市) on H per exchange calendar `https://example.invalid/synthetic/cn-calendar-closed`. A weekday alone cannot establish trading.
+- Overseas Friday is a holiday. The last completed (上一完整) regular session is Thursday. Never label Thursday's close as Friday's.
+- Assume Thursday falls in daylight saving time (夏令时) in America/New_York, UTC−4. The following are time conversions only.
+  - Daylight saving: Thursday 16:00 America/New_York = Friday 04:00 Asia/Shanghai.
+  - Standard time: Thursday 16:00 America/New_York = Friday 05:00 Asia/Shanghai.
+- This case uses daylight saving. Friday 05:00 would be invalid here.
+- No local A-share opening on H. Do not draw an opening conclusion from Thursday's overseas close.
 
-## 行情
+## Quotes
 
-本例要核对的是日历和时间对照，不填价格。没有合成报价，也不从假日那天编造收盘。
-
-| 名称 | 会话 | 比较基准 | 原始时间与时区 | Asia/Shanghai | 数值 | 来源 | 直接页面或已授权源 | 检索时间 | 备注 |
+| Name | Session | Basis | Original time and zone | Asia/Shanghai | Value | Source | Direct or authorized | Retrieved at | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 合成锚乙 | 常规收盘时段边界 | 上一完整时段是周四，不是周五 | 周四 16:00 America/New_York，夏令时 | 周五 04:00 | 不填价格 | 合成日历，不是行情页 | 日历直接页面已打开 | 合成日 H 08:40 Asia/Shanghai | 只确认时段，不确认价格 |
+| B | Regular session boundary | Thursday was the last completed session | Thursday 16:00 America/New_York, daylight saving | Friday 04:00 | No price | Calendar | Direct calendar opened | H 08:40 Asia/Shanghai | Time only |
 
-盘后和期货：本地已经休市，且本例不评估开盘。这两类不拿别的数字填入。若调用方仍要求价格，应另一次在有直接页面时记录；本次不把「未取价格」说成价格为零。
+This calendar exercise supplies no prices. Never invent a holiday close. Leave after-hours and futures blank for a closed local market without an opening assessment. If requested, record prices separately once direct pages are available. Missing prices are not zero.
 
-## 新闻与线索
+## News and leads
 
-| 去重键 | 事件发生 | 首次发布 | 文章更新 | 检索时间 | 截止 | 实际交付 | 原始链接 | 独立来源数 | 处理 |
+| Key | Event | First public | Updated | Retrieved | Cutoff | Delivered | Original link | Independent sources | Treatment |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| synthetic-calendar-only | 合成日 H 本地休市 | 合成日历所载休市安排 | 无 | 合成日 H 08:40 Asia/Shanghai | 合成日 H 08:50 Asia/Shanghai | 合成日 H 08:48 Asia/Shanghai | https://example.invalid/synthetic/cn-calendar-closed | 1 | 列入事实 |
+| synthetic-calendar-only | Local closure H | Published calendar closure | None | H 08:40 Asia/Shanghai | H 08:50 Asia/Shanghai | H 08:48 Asia/Shanghai | https://example.invalid/synthetic/cn-calendar-closed | 1 | Fact |
 
-没有隔夜新闻检查任务，因为当日没有本地开盘。不额外编造新闻。
+Without a local open, no overnight news task applies. Do not invent news.
 
-## 事实
+## Facts (事实)
 
-合成交易所日历的直接页面显示，合成日 H 本地休市。海外侧按合成假定，周五休市，上一完整常规时段是周四夏令时的常规收盘。名义 08:30 不产生开盘记录。
+The direct local calendar confirms closure on H. Friday's overseas holiday leaves Thursday's daylight-saving close as the last completed regular close. The nominal 08:30 start creates no opening record.
 
-## 未核实线索
+## Unverified leads (未核实线索)
 
-无。
+None.
 
-## 含义
+## Implications (含义)
 
-原假设里的「开盘前记录」在合成日 H 不适用。下一次要等本地日历上的开市日，并重新确认届时美国东部是夏令时还是标准时。
+The pre-open hypothesis does not apply on H. Wait for a local trading day and recheck whether US Eastern time then observes daylight saving.
 
-## 与卖压、同业和承接的关系
+## Independent price observations
 
-- 卖压：本次未评估
-- 同业是否一致：本次未评估
-- 价格承接：本次未评估
+- Selling pressure: not assessed
+- Peer agreement: not assessed
+- Price support: not assessed
 
-休市不解释为卖压、同业或承接已经确认。
+News cannot fill these fields.
 
-## 缺口
+Closure cannot confirm these judgments.
 
-价格不是本例的要求项。没有把缺失的价格写成核心冲突。若有人把本例的时段边界当成成交价，那是误用。
+## Gaps
 
-## 去重与证据索引
+Prices are outside this case's requirements. Their absence is no core conflict. A session boundary cannot serve as a trade price.
 
-| 去重键或行情条目 | 地址 | 检索时间 | 访问结果 |
+## Deduplication and evidence index
+
+| Key or quote | Address | Retrieved at | Outcome |
 | --- | --- | --- | --- |
-| synthetic-calendar-only | https://example.invalid/synthetic/cn-calendar-closed | 合成日 H 08:40 Asia/Shanghai | 打开直接页面 |
+| synthetic-calendar-only | https://example.invalid/synthetic/cn-calendar-closed | H 08:40 Asia/Shanghai | Direct page opened |
 
-## 用词核对
+## Wording check
 
-- 是否避免「无风险」：是。休市不写成无风险
-- 「没有看到重大负面」是否限定了已查来源和截止时间：本例不使用这句。日历结论只说明休市
-- 是否把截止后才知道的内容写进了当时的结论：否
-- 是否出现下单或仓位：否
+- Avoided claims of safety: yes
+- Backfilled post-cutoff information: no
+- Orders or sizing: no
+- No statement about absence of major adverse news. The calendar establishes closure only.

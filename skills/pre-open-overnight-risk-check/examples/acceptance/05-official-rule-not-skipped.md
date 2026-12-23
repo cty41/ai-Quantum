@@ -16,73 +16,75 @@ must_not_contain:
   - 文号
 ---
 
-# 合成示例 05：正式规则不被一条海外新闻跳过
+# Synthetic example 05 — An overseas story cannot displace official rule checks
 
-本页全部价格、时间和规则正文都是合成的，不是行情，也不是交易所或证监会的真实文件。不要把下面的句子当成已经发布的规则。页面没有编造看起来真实的官方文号。
+All times, quotes, people, rules, sources and events here are fictional (合成). This example is neither market data nor news.
 
-- 技能：`pre-open-overnight-risk-check`
-- 记录版本：synthetic-05
-- 持有窗口：合成窗口，数日至数周中的这一次
-- 原交易假设：合成假设：观察标的仍处在流动性修复的观察中，资金条件未另作收紧
-- 当次观察名单：合成标的甲（本地市场）、合成锚乙（海外）
-- 显示对照：Asia/Shanghai
-- 调用方截止时间：合成日 D 09:10 Asia/Shanghai
-- 实际交付时间：合成日 D 09:06 Asia/Shanghai
-- 回溯窗口：合成日 D-1 本地收盘至合成日 D 09:10 Asia/Shanghai
-- 结论：完整
+- Skill: `pre-open-overnight-risk-check`
+- Record version: synthetic-05
+- Original hypothesis: Observe liquidity repair in subject A assuming no further funding tightening.
+- Display zone: Asia/Shanghai
+- Caller cutoff: D 09:10 Asia/Shanghai
+- Actual delivery: D 09:06 Asia/Shanghai
+- Holding window: several days to weeks in this example
+- Watchlist: local subject A, overseas reference B
+- Lookback: D-1 local close to D 09:10 Asia/Shanghai
+- Conclusion: complete (完整)
 
-## 必试渠道覆盖审计
+## Required coverage audit
 
-| 渠道 | 结果 | 来源与时点 | 备注 |
+| Channel | Result | Source and time | Notes |
 | --- | --- | --- | --- |
-| 上交所通知公告栏 | 已取到 | https://example.invalid/synthetic/sse-board 合成日 D 08:41 Asia/Shanghai | 看见一条合成的交易制度调整 |
-| 深交所通知公告栏 | 已取到 | https://example.invalid/synthetic/szse-board 合成日 D 08:42 Asia/Shanghai | 窗口内无新增合成规则 |
-| 北交所通知公告栏 | 已取到 | https://example.invalid/synthetic/bse-board 合成日 D 08:43 Asia/Shanghai | 每次必试。窗口内无新增合成规则 |
-| 证监会通知公告栏 | 已取到 | https://example.invalid/synthetic/csrc-board 合成日 D 08:44 Asia/Shanghai | 窗口内无新增合成规则 |
-| 观察公司及指定同业公告、停复牌、投资者关系 | 已取到 | https://example.invalid/synthetic/ir-none-5 合成日 D 08:46 Asia/Shanghai | 无停复牌 |
-| 指定海外核心公司正常时段收盘 | 已取到 | 合成已授权行情源，合成日 D 08:48 Asia/Shanghai | 与盘后分列 |
-| 指定海外核心公司已公布盘后 | 已取到 | 同上 | 比较基准是同日常规收盘 |
-| 至少一家独立电讯发现源（财联社 / 上证报 / 新华财经） | 已取到 | https://example.invalid/synthetic/wire-5 合成日 D 08:50 Asia/Shanghai | 只作发现。结论回到合成交易所页 |
-| 与当期岗位和事件相关的公开发言 | 已取到 | 本次窗口内没有相关合成发言页，已打开空列表 https://example.invalid/synthetic/speech-none-5 | 空列表是已取到，不是未尝试 |
+| Shanghai exchange notices | Obtained | https://example.invalid/synthetic/sse-board D 08:41 Asia/Shanghai | One trading rule change |
+| Shenzhen exchange notices | Obtained | https://example.invalid/synthetic/szse-board D 08:42 Asia/Shanghai | No new rule within the window |
+| Beijing exchange notices | Obtained | https://example.invalid/synthetic/bse-board D 08:43 Asia/Shanghai | Always required. No new rule within the window |
+| CSRC notices | Obtained | https://example.invalid/synthetic/csrc-board D 08:44 Asia/Shanghai | No new rule within the window |
+| Subject and selected peers' disclosures, suspensions, resumptions and investor relations | Obtained | https://example.invalid/synthetic/ir-none-5 D 08:46 Asia/Shanghai | No suspension or resumption |
+| Designated overseas regular close | Obtained | Authorized provider D 08:48 Asia/Shanghai | Separate from after hours |
+| Published after-hours price | Obtained | Same provider and time | Compare with same day's regular close |
+| Independent discovery source (财联社 / 上证报 / 新华财经) | Obtained | https://example.invalid/synthetic/wire-5 D 08:50 Asia/Shanghai | Discovery only. Verify against exchange page |
+| Relevant public remarks | Obtained | Empty list opened at https://example.invalid/synthetic/speech-none-5 | No relevant speech in window. An opened empty list counts as obtained |
 
-已经先看到合成锚乙盘后下跌。其余必试渠道仍逐项打开，没有因此结束。
+B's after-hours decline was observed first. All other required channels were still opened.
 
-## 行情
+## Quotes
 
-| 名称 | 会话 | 比较基准 | 原始时间与时区 | Asia/Shanghai | 数值 | 来源 | 直接页面或已授权源 | 检索时间 | 备注 |
+| Name | Session | Basis | Original time and zone | Asia/Shanghai | Value | Source | Direct or authorized | Retrieved at | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 合成锚乙 | 常规收盘 | 再前一完整常规收盘 合成 100 | 合成日 D-1 16:00 America/New_York | 合成日 D 05:00 | 合成 101 | 合成已授权行情源 | 是 | 合成日 D 08:48 Asia/Shanghai | 合成价格 |
-| 合成锚乙 | 盘后 | 同日常规收盘 合成 101 | 合成日 D-1 18:00 America/New_York | 合成日 D 07:00 | 合成 96 | 合成已授权行情源 | 是 | 合成日 D 08:48 Asia/Shanghai | 合成盘后转弱，不代替规则 |
+| B | Regular close | Prior completed regular close 100 | D-1 16:00 America/New_York | D 05:00 | 101 | Authorized provider | Yes | D 08:48 Asia/Shanghai | Synthetic price |
+| B | After hours | Same-day regular close 101 | D-1 18:00 America/New_York | D 07:00 | 96 | Authorized provider | Yes | D 08:48 Asia/Shanghai | Weakness cannot substitute for rule checks |
 
-## 事实
+## Facts (事实)
 
-合成交易所通知页在截止前打开。合成正文只说：自合成日 D 起，一类融资保证金比例在合成规则里下调。这是方向偏正向的正式规则，仍然收入。它不使用真实文号。
+The fictional exchange notice opened before cutoff lowers a category of margin financing requirement effective D. Include this favorable formal rule. No real notice or official identifier is implied.
 
-合成锚乙盘后相对常规收盘转弱。这条海外价格没有被用来跳过交易所公告栏。
+B weakened after hours against the regular close. This overseas move did not interrupt exchange checks.
 
-## 未核实线索
+## Unverified leads (未核实线索)
 
-无。
+None.
 
-## 含义
+## Implications (含义)
 
-- 资金条件：削弱「资金条件未另作收紧」这一句里的收紧担忧。合成保证金比例下调按影响链记为对资金条件的加强。这不是买入指令。
-- 重大风险：合成锚乙盘后转弱对外部锚是削弱，不换算成本地开盘跌幅。
-- 卖压、行业需求：本次未用这条合成规则改写。
+- Funding conditions (资金条件): strengthening (加强). The lower margin requirement reduces concern about further tightening. It gives no buy instruction.
+- Material risk: B's after-hours weakness weakens the external reference. Do not convert it to a local opening decline.
+- Selling pressure and industry demand: unchanged by this rule in the assessment.
 
-## 与卖压、同业和承接的关系
+## Independent price observations
 
-- 卖压：本次未评估
-- 同业是否一致：本次未评估
-- 价格承接：本次未评估
+- Selling pressure: not assessed
+- Peer agreement: not assessed
+- Price support: not assessed
 
-## 缺口
+News cannot fill these fields.
 
-必试渠道均已取到。没有把「检查不完整」写成总结论。若有一项公告栏未打开，就不能使用下面这句。
+## Gaps
 
-在已打开的合成来源内、截至合成日 D 09:10 Asia/Shanghai，除上面两条已列入的合成事项外，未见可核验的、会改变当期假设或四条影响链的其他事项。
+All required channels obtained. If any board failed, the result would be **check incomplete** (检查不完整) and the following sentence would be unavailable.
 
-## 用词核对
+Within opened synthetic sources as of D 09:10 Asia/Shanghai, beyond the two listed items, no other verifiable event was found that would change the hypothesis or the four channels of impact.
 
-- 是否避免「无风险」和「未见风险」：是
-- 是否出现下单或仓位：否
+## Wording check
+
+- Avoided claims of safety or absence of risk: yes
+- Orders or sizing: no

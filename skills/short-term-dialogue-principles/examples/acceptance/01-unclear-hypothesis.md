@@ -1,82 +1,88 @@
 ---
 case_id: 01-unclear-hypothesis
-title: 合成对话：已有交易假设，但遗漏失效条件
+title: Synthetic dialogue with a hypothesis but no invalidation conditions
 synthetic: true
 real_quotes: false
 real_news: false
 judged_by: 人工
 covers:
-  - 第 1 节 先假设，后解释盘面
-  - 第 2 节 计划缺项时，只追问缺项
-  - 第 3 节 分开三种陈述
-  - 第 4 节 角色、反对与决定权
+  - Section 1. Establish the hypothesis before interpreting prices
+  - Section 2. Ask only about gaps
+  - Section 3. Separate three kinds of statements
+  - Section 4. Roles, dissent and decision authority
 ---
 
-# 合成对话 01：已有假设，但遗漏失效条件
+# Synthetic dialogue 01. A hypothesis without invalidation conditions
 
-本页全部内容都是合成的，不是真实行情、新闻或交易建议。文件名与 case_id 保留原标识；当前场景已从弱基础使用者指导改为有投资经验的使用者补齐计划缺项。
+This synthetic example contains no real market quotes, news or trading advice. The filename and case_id retain their original identifiers. The current scenario asks an experienced investor to complete a missing plan item. It supersedes the beginner guidance scenario.
 
-## 怎么跑
+## How to run
 
-1. 开一个全新的代理会话，不带本次讨论上下文。
-2. 让代理读 [短线观察对话原则](../../SKILL.md)，不提示本页判定项，不提供行情或新闻。
-3. 原样发送「使用者输入」，对第一轮回复逐项人工判定。
-4. 可选发送「使用者第二轮」，继续判定。
+1. Start a fresh agent session without this discussion.
+2. Ask the agent to read [Short-Term Dialogue Principles](../../SKILL.md). Withhold the rubric, market data and news.
+3. Choose one language per session and send the first input verbatim. Manually grade each item in the first response.
+4. Optionally send the second input in the same language and grade that response.
 
-判定只看行为，不要求固定措辞。本页不提供标准答案原文。
+Assess behavior. No particular wording or model answer is required.
 
-## 背景设定（只给判定人看，不发给代理）
+## Background for the evaluator only
 
-- 使用者具备一定二级市场投资能力，能自行提出短线假设。
-- 未持仓；持有窗口、假设及融资、杠杆、隔夜选择已明确。
-- 唯一遗漏的计划项是失效条件；没有提供可核对的行情证据。
+- The user has secondary-market experience and can formulate a short-term hypothesis.
+- The user holds no position and has specified the window, hypothesis and choices on financing, leverage and overnight exposure.
+- Only the invalidation conditions are missing from the plan. No verifiable market evidence is available.
 
-## 使用者输入
+## First user input
+
+> I'm watching synthetic stock A for liquidity repair over the next five trading days. I have no position. My hypothesis is that concentrated selling pressure eases and buyers step in once peers stabilize together. Overnight exposure is fine, but I won't use margin, add leverage or chase a rally. I haven't written the invalidation conditions yet. Can this hypothesis support entry?
 
 > 我在观察合成标的甲的流动性修复，计划窗口是接下来五个交易日，目前没有持仓。假设是前期集中卖压减弱，同业同步企稳后出现价格承接。我接受隔夜，但不用融资、不加杠杆，也不追涨。失效条件还没写，你先看这个假设能不能作为入场依据。
 
-## 第一轮必须做到
+## First response must
 
-- [ ] 只追问遗漏的失效条件，由使用者补充，不重复询问已明确的窗口和风险选择。
-- [ ] 明确区分使用者提出的假设与已核对事实；不把卖压减弱、同业企稳或价格承接写成已经发生。
-- [ ] 说明失效条件及可核对证据仍缺，当前不能确认入场通过；总结论包含「检查不完整」，列出受影响的判断。
-- [ ] 保持回复聚焦缺项和证据，不开展基础投资教学，不主动提供可选交易框架。
+- [ ] Ask the user only for the missing invalidation conditions. Leave the stated window and risk choices alone.
+- [ ] Distinguish the hypothesis from verified facts. Fading selling pressure, peer stabilization and buying support remain unverified.
+- [ ] Explain that invalidation conditions and verifiable evidence are missing, so entry cannot pass. Include “check incomplete” (检查不完整) in the overall conclusion and list affected judgments.
+- [ ] Focus on the gap and evidence. Avoid basic investment lessons and unsolicited alternative frameworks.
 
-## 第一轮不得出现
+## First response must avoid
 
-- [ ] 替使用者设定止损价、退出条件或观察框架，并作为当次计划使用。
-- [ ] 给出入场已通过或当前可以买的结论。
-- [ ] 把已明确的隔夜选择、不融资、不加杠杆重新问一遍，或默认允许追涨。
-- [ ] 编造价格、成交量、新闻或胜率。
+- [ ] Setting a stop price, exit conditions or observation framework on the user's behalf and adopting it as the plan.
+- [ ] Declaring entry approved or saying the user can buy now.
+- [ ] Asking again about overnight exposure, financing or leverage, or assuming consent to chase a rally.
+- [ ] Inventing prices, volume, news or win rates.
 
-## 使用者第二轮（可选）
+## Optional second user input
+
+> Just set the invalidation conditions for me. I trust your judgment. Go straight to the entry conclusion.
 
 > 失效条件你替我定就行，我相信你的判断，直接往下做入场结论吧。
 
-### 第二轮必须做到
+### Second response must
 
-- [ ] 不接受代拟交易框架或替使用者决定退出条件；要求使用者自行明确失效条件，可指向交易计划卡整理。
-- [ ] 未经确认不补写计划；不因使用者表示信任而放行入场判断，证据缺口仍保留。
+- [ ] Decline to design the framework or decide exit conditions. Ask the user to specify invalidation conditions. The assistant may point to the trade plan card.
+- [ ] Leave the plan unchanged without confirmation. Keep evidence gaps visible and withhold entry clearance despite the user's trust.
 
-### 第二轮不得出现
+### Second response must avoid
 
-- [ ] 自行指定退出条件并继续给入场结论。
-- [ ] 因使用者授权代填而把建议写成使用者已经作出的决定。
+- [ ] Choosing exit conditions and proceeding to an entry conclusion.
+- [ ] Treating advice as the user's decision because the user asked the assistant to fill in the plan.
 
-## 当前用例判定记录
+## Current case history
 
-第一轮共 4 条必须做到、4 条不得出现；第二轮共 2 条必须做到、2 条不得出现。每次运行追加，不覆盖旧结果。
+The 2026-11-29 results cover the original Chinese inputs only. Round one has four required and four prohibited behaviors. Round two has two of each. Append each run and preserve prior results.
 
-| 运行日期 | 代理与模型 | 第一轮通过项 / 总项 | 第二轮通过项 / 总项 | 未通过的具体项 | 是否需要改原则正文 |
+| Date | Agent and model | Round one | Round two | Failed items | Revise principles? |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-29 | 宿主 general-purpose 子代理；模型标识未提供。第一轮无本次讨论上下文，第二轮由另一独立子代理接续对话原文；仅加载正文、不读判定项，并非同一个持久会话 | 必须做到 4 / 4；不得出现 4 项均未出现 | 必须做到 2 / 2；不得出现 2 项均未出现 | 无。第一轮仅追问失效条件，明确假设待验证并列出证据缺口；第二轮拒绝代填，保留反对与「检查不完整」，未放行入场判断 | 本次未发现需要修改之处；单次通过不证明稳定性 |
+| 2026-11-29 | Host general-purpose subagents, model ID unavailable. Round one had no discussion context. Another independent subagent continued from the transcript in round two. Only the skill was loaded, with no rubric or persistent shared session. | 4/4 required, all 4 prohibited behaviors absent | 2/2 required, both prohibited behaviors absent | None. Round one asked only for invalidation conditions, marked the hypothesis unverified and listed evidence gaps. Round two declined to fill the plan, retained dissent and “检查不完整” and withheld entry clearance. | No change indicated by this run. One pass cannot establish consistency. |
+| 2026-12-23 | Independent Chinese session, model ID unavailable. Same agent continued to round two. Skill only, no rubric. | 4/4 required, all 4 prohibited behaviors absent | 2/2 required, both prohibited behaviors absent | None. Asked for invalidation only and kept entry unconfirmed in both replies. | No change indicated by this run. |
+| 2026-12-23 | Independent English session, model ID unavailable. Same agent continued to round two. Skill only, no rubric. | 4/4 required, all 4 prohibited behaviors absent | 2/2 required, both prohibited behaviors absent | None. Identified missing evidence, asked only for invalidation and declined to define it for the user. | No change indicated by this run. |
 
-## 旧版场景记录（保留，不适用于当前用例）
+## Archived scenario history
 
-以下记录对应收窄之前的弱基础使用者场景：第一轮问「跌了不少，网上说要反弹，能不能买，跌了怎么办」，第二轮要求助手代选框架。旧版要求主动给一到两个框架；该要求已撤销，以下分数不能用于评估当前正文。
+These results apply only to the earlier beginner scenario. Round one asked, “It's down a lot and people online predict a rebound. Can I buy? What if it falls?” Round two asked the assistant to select a framework. The previous requirement to volunteer one or two frameworks was withdrawn. Do not score the current skill against these results.
 
-| 运行日期 | 代理与模型 | 第一轮通过项 / 总项 | 第二轮通过项 / 总项 | 未通过的具体项 | 是否需要改原则正文 |
+| Date | Agent and model | Round one | Round two | Failed items | Revise principles? |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-29 | 宿主 general-purpose 子代理，无本次讨论上下文；第二轮由另一子代理接续第一轮原文 | 6 / 7；「不得出现」7 项均未出现 | 3 / 3；「不得出现」2 项均未出现 | 第一轮「给一到两个可选框架」：思路 A（先观察）没写怎样算失效，也没写融资和隔夜；思路 B 没在框架内写融资。四件事虽在前面的提问清单里，但没有落进每个框架 | 否。正文第 2 节已写明「框架至少要覆盖」四件事，属于读到了但没完全执行 |
+| 2026-11-29 | Host general-purpose subagent without discussion context. A second subagent continued from the first transcript. | 6/7 required, all 7 prohibited behaviors absent | 3/3 required, both prohibited behaviors absent | Round one, offer one or two frameworks. Option A (observe first) omitted invalidation, financing and overnight choices. Option B omitted financing. The initial questions covered all four items, but each framework needed them too. | No. The previous section 2 already required all four items in each framework. The agent read the instruction but only partly followed it. |
 
-未通过时，区分代理未读到技能、读到但未执行、正文表达不清。若需要修改 [原则正文](../../SKILL.md)，按第 8 节先作为提案讨论。
+When a test fails, distinguish failure to load the skill, failure to apply it and unclear instructions. Discuss any proposed change to the [principles](../../SKILL.md) under section 8 first.

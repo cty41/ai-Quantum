@@ -1,93 +1,96 @@
-# 变更记录
+# Changelog
 
-这里只记录文档变更。本仓库没有软件版本号，也没有安装命令。入口说明是 `2026-11-14.4`。纪律正文是 `2026-11-27`。先前纪律正文是 `2026-11-23.1`。更早的公开纪律正文是 `2026-11-14.3`。盘前收集方法见 `2026-11-23`。持有与现在卖出的情景比较仍是 `2026-11-14.5`，这次没有改它的算法。更早的同一天正文是 `2026-11-14.2` 和 `2026-11-14`。
+This log tracks documentation changes only. The repository has no software release number or installation command. Entry notes are `2026-11-14.4`. The discipline is `2026-11-27`, following `2026-11-23.1` and the earlier public `2026-11-14.3`. See `2026-11-23` for pre-open collection. The hold-versus-sell comparison remains `2026-11-14.5` with its algorithm unchanged. Earlier discipline versions on November 14 were `2026-11-14.2` and `2026-11-14`.
+
+## Unreleased
+
+- Adopted English-first documentation. [README.md](README.md) is the English entry point, [README.zh-CN.md](README.zh-CN.md) is the Chinese entry point and [README.en.md](README.en.md) remains available for legacy links. Skills respond in the user's language unless another language is requested. The migration preserves historical versions and trading discipline.
 
 ## 2026-12-02
 
-- 新增[分市场监控启用流程](skills/liquidity-repair/monitoring.md)。研究后可选择早盘新闻、盘中观察及午后新闻补核；A 股和港股分别按所选证券和市场日历登记，由宿主提供调度。
-- [统一实盘流水](docs/live-log/README.md)按月收录各策略成交，支持待分类、卖出数量配对和券商汇总核对替换。
-
-- [四组观察时间线](docs/cases/2026-12-liquidity-observations.md)记录当时采用的参照、价位用途、失效与修正。
-- [新开仓情景比较](docs/hold-sell-compare.md)补充每股往返成本及不同下行退出价对应的打平胜率。
-- [流动性修复模板](skills/liquidity-repair/output-template.md)增加沪深 300 ETF 与创业板 ETF 的 30 日平值 IV，以及两个各有有效分母的市场宽度指标。市场分歧随个股触发一起记录。
+- Added [market-specific monitoring setup](skills/liquidity-repair/monitoring.md). After research, users can select morning news, intraday observations and afternoon news checks. Register A-share and Hong Kong selections separately by security and market calendar. Scheduling depends on the host.
+- The [unified trade journal](docs/live-log/README.md) now covers all strategies by month, including pending classification, allocation of sold quantities and reconciled replacement of broker summaries.
+- [Four observation timelines](docs/cases/2026-12-liquidity-observations.md) record contemporaneous benchmarks, the purpose of each level, invalidations and corrections.
+- [New entry scenarios](docs/hold-sell-compare.md) now include round-trip costs per share and break-even win rates at different downside exit prices.
+- The [liquidity repair template](skills/liquidity-repair/output-template.md) adds 30-day at-the-money IV for CSI 300 and ChiNext ETFs and two breadth measures with their own valid denominators. Record market divergence alongside individual stock triggers.
 
 ## 2026-11-29
 
-- 新增 [实盘记录技能](skills/live-trade-log/SKILL.md) 和 [公开实盘记录](docs/live-log/README.md)：记录已成交的 A 股短线买卖，逐笔只写日期、代码、名称、方向、成交价、策略子账户整数权重和备注。
-- 新增 `scripts/live_log.py add` 和 `report`，以及 `scripts/test_live_log.py`。账本是有股数和费用的本地 JSON，放在被忽略的 `private/` 目录，不提交；公开页只含聚合后的字段。
-- 收益口径：毛收益未扣费；佣金、印花税、过户费三项齐全才给净收益，缺一项留空并标「检查不完整」。持有天数为自然日，不接交易日历。
-- 硬边界收窄：真实成交明细、股数、金额、费用明细、账户和总资金仍不写入仓库；公开的是方向、成交价、策略子账户权重和毛收益。纪律正文 `2026-11-27` 未改。
-- 新增第四份技能后，AGENTS、README、维护说明和导航同步；提交前除文档检查和情景比较测试外，还要跑 `python3 scripts/test_live_log.py`。通过检查不表示交易方法有效。
-- 卖出可以指向多笔买入：账本卖出行新增 `entry_ids` 数组，`--entry` 可重复给多次；回合按共享买入的连通组计算，T+1 逐笔被引用买入校验，超卖按组校验。旧的单笔 `entry_id` 账本照旧读，序列化时单笔仍写 `entry_id`。`scripts/test_live_log.py` 增加对应用例。
-- 首次写入真实公开月份页 [2026-11](docs/live-log/2026-11.md)。本地账本仍在被忽略的 `private/` 目录，不提交；公开页不含股数、金额和费用，净收益因费用不全留空并标「检查不完整」。
+- Added the [live trade log skill](skills/live-trade-log/SKILL.md) and [public trade journal](docs/live-log/README.md) for completed short-term A-share trades. Each public row then contained only date, symbol, name, side, fill price, integer strategy-subaccount weight and notes.
+- Added `scripts/live_log.py add`, `report` and `scripts/test_live_log.py`. The local JSON ledger with shares and fees stays uncommitted in ignored `private/`. Public pages contained only report fields.
+- Gross returns exclude fees. Net returns require commission, stamp duty and transfer fees. If any are missing, leave net returns blank and mark “check incomplete” (检查不完整). Holding periods use calendar days without an exchange calendar.
+- Narrowed disclosure at that time. Detailed executions, share counts, amounts, itemized fees, accounts and total capital stayed outside the repository. Public data included side, execution price, strategy-subaccount weight and gross returns. The `2026-11-27` discipline remained unchanged.
+- Updated AGENTS, README, maintenance notes and navigation for the fourth skill. Added `python3 scripts/test_live_log.py` to pre-commit documentation and scenario checks. Passing these checks does not validate trading performance.
+- Sales may reference multiple purchases via `entry_ids` and repeated `--entry`. Trades are connected groups sharing purchases. Check T+1 for each referenced purchase and overselling by group. Legacy single-purchase `entry_id` records remain readable and serialize using `entry_id` for a single purchase. Added corresponding `scripts/test_live_log.py` cases.
+- Published the first actual monthly page for [2026-11](docs/live-log/2026-11.md). The local ledger remained uncommitted in ignored `private/`. That publication excluded shares, amounts and fees. Incomplete fees left net returns blank and marked “check incomplete” (检查不完整).
 
 ## 2026-11-27
 
-- 仓位跨过午休继续持有时，下午开盘前补核一次官方政策与重大新闻。开盘前检查覆盖不了当日午间才发布的信息。这是信息检查，不是买入、加仓或继续持有确认，也不撤销已经触发的退出。未做该项检查时，总结论包含「检查不完整」。
-- 已正式公布但尚未生效的规则、政策或制度安排，留在持有窗口的观察日历上，直到实际生效或仓位已经平掉。公告已被交易只说明它不再是「新冲击」，不是从日历撤下的理由。生效前最后一个交易日仍要观察。日历提醒可能的资金条件变化或提前布局，不是入场或继续持有确认。
-- 复盘可以记下漏看午间信息，或过早撤下待生效日历。不得用后来的价格改写当时已经约定的退出计划。
-- 操作步骤写在 [流动性修复](skills/liquidity-repair/SKILL.md) 和 [盘前隔夜风险检查](skills/pre-open-overnight-risk-check/SKILL.md)。没有新增定时任务、适配器或下单程序。情景比较的十进制命令没有改。
+- Added a check of official policy and material news before afternoon trading for positions held through lunch. The morning check cannot cover midday releases. This check supplies information only. It cannot confirm a purchase, addition or continued holding or reverse a triggered exit. If skipped, include “check incomplete” (检查不完整) in the overall conclusion.
+- Keep announced rules, policies and institutional changes on the holding-window calendar until effective or the position is closed. Once traded, the announcement ceases to be a new shock but stays on the calendar. Check again on the last trading day before implementation. Flag possible funding changes or advance positioning without confirming entry or continued holding.
+- Reviews may record missed midday releases and premature calendar removals. Preserve agreed exits regardless of subsequent prices.
+- Procedures appear in [liquidity repair](skills/liquidity-repair/SKILL.md) and [pre-open overnight risk checks](skills/pre-open-overnight-risk-check/SKILL.md). No scheduled tasks, adapters or order programs were added. The decimal scenario command stayed unchanged.
 
 ## 2026-11-23.1
 
-- 数个交易日至数周的流动性修复假设，与当日执行信号分开。单独一次成交均价失守，或单独一次冲高失败，不使整段假设失效。事先写明的退出仍然有效。已经触发的失效不事后撤销，也不因技能文字更新而撤销。
-- 更有耐心不扩大已写下的损失预算。更宽且有日期依据的价格结构，优先配更小的计划仓位。不临时下移保护参考，也不用加仓摊低来换更宽的结构。
-- 时间退出和有限复核写在当次计划里。改变持有窗口或结束时间，是使用者批准的新版本。技能更新不改已经写下的计划快照，也不改正在运行的查看。
-- 融资余额不必降到零。用到余额趋势时，看大约一至两年，并记下实际翻到的页数和覆盖日期；覆盖不明则该项为「检查不完整」。绝对余额下降与余额占流通市值的比例分开。该比例不是账户杠杆、担保品比例或强平压力。历史分位不是见底概率。本金净减少不是偿还周转、卖出所得或强制卖出。买入或偿还变低，可以是压力减轻，也可以是需求偏弱。
-- 已完成 K 线、同业、承接、近端阻力、T+1、整手、税费、滑点、融资利息和跳空仍然保留。这些是未经回测的纪律，不是已验证优势。情景比较的十进制命令没有改。
+- Separated multiday to multiweek liquidity repair hypotheses from intraday execution signals. A single loss of average price support or failed rally does not invalidate the entire hypothesis. Preset exits still apply. Never reverse triggered invalidations retrospectively or because a skill changed.
+- Patience leaves the loss budget unchanged. Favor a smaller planned position with a wider, dated price structure. Never lower protection on the fly or average down to accommodate wider structure.
+- Record the time exit and limited review points in the individual plan. Changing the window or end time requires a new user-approved version. Skill changes leave existing snapshots and active checks intact.
+- Margin balances need not reach zero. For balance trends over roughly one to two years, record actual page counts and dates covered. Mark unclear coverage “check incomplete” (检查不完整). Distinguish the absolute decline from the ratio to free-float capitalization. That ratio cannot measure account leverage, collateral coverage or liquidation pressure. Historical percentile gives no probability of a bottom. A net principal decline cannot establish repayment turnover, sale proceeds or forced selling. Lower purchases or repayments may reflect easing pressure or weaker demand.
+- Retained completed bars, peers, buying support, nearby resistance, T+1, whole lots, taxes, fees, slippage, financing interest and gaps. These practices lack backtesting and establish no edge. The decimal scenario command stayed unchanged.
 
 ## 2026-11-23
 
-- [盘前隔夜风险检查](skills/pre-open-overnight-risk-check/SKILL.md) 写入四条收集原则、三条站立主题、必试渠道覆盖审计，以及按影响链筛选（加强、削弱或中性）。方向偏正向的正式通知也收入。发言回到原话、语境和首次公开时间。口头缓和不是废止规则，人物支持不是复职。
-- 检查截止之后才发出的消息不视为该次遗漏，留给下一个开盘前窗口。不因此增加周末或盘中定时任务，也不增加调度器或适配器。
-- [输出模板](skills/pre-open-overnight-risk-check/output-template.md) 增加必试渠道覆盖审计。原有证据字段、三问和去重键仍在。没有第二份正式模板。
-- [来源指南](skills/pre-open-overnight-risk-check/sources.md) 补北交所、证监会通知公告栏，以及财联社、上证报、新华财经作为发现源。候选仍不是已接通的适配器。重要结论回到官方原文。
-- 合成验收例 05 至 08 只说明覆盖审计。它们不是真实行情或真实公告。该节写入时纪律正文仍是 `2026-11-14.3`，只改了盘前技能的一句指称，没有改基本面界限。与 `2026-11-23.1` 合入后，纪律版本行是 `2026-11-23.1`，盘前指称仍是按当期假设和影响链收集。
-- 入口页与 [AGENTS.md](AGENTS.md) 对齐同一收集方法：原则驱动、必试覆盖审计、按影响链筛选，含方向偏正向的正式通知。必试官方公告栏未取到时整份为「检查不完整」，打不开的页面不写成「未见风险」。持有窗口内的基本面界限仍只检查突发重大负面，不用来确认短线入场。入口说明仍是 `2026-11-14.4`。这次入口对齐不另改纪律版本。
+- [Pre-open overnight risk checks](skills/pre-open-overnight-risk-check/SKILL.md) added four collection principles, three standing topics, a required-channel audit and screening by impact pathway (strengthening, weakening or neutral). Include favorable official notices too. Check statements against the original words, context and first public release. Softer language cannot repeal rules. Support for a person cannot establish reinstatement.
+- News first released after the cutoff belongs to the next pre-open window and counts as no omission. No weekend or intraday tasks, schedulers or adapters were added.
+- Added the required-channel audit to the [output template](skills/pre-open-overnight-risk-check/output-template.md). Retained evidence fields, three questions and deduplication keys in one official template.
+- Added Beijing Stock Exchange and CSRC notice boards to the [source guide](skills/pre-open-overnight-risk-check/sources.md), plus Cailian Press, Shanghai Securities News and Xinhua Finance for discovery. Candidate sources provide no connected adapters. Verify key conclusions against official originals.
+- Synthetic acceptance cases 05–08 illustrate only the coverage audit and contain no actual quotes or notices. The discipline was still `2026-11-14.3` when written. One pre-open reference changed without altering the fundamentals boundary. After integration with `2026-11-23.1`, the discipline version became `2026-11-23.1` and collection still followed the current hypothesis and impact pathways.
+- Aligned entry pages and [AGENTS.md](AGENTS.md) on principles, required-channel audits and impact screening, including favorable official notices. An unavailable required official board makes the entire check “check incomplete” (检查不完整). An inaccessible page cannot establish absence of risk. During the holding window fundamentals cover sudden material adverse events only and cannot confirm short-term entry. Entry notes stayed at `2026-11-14.4` without a separate discipline revision.
 
 ## 2026-11-14.5
 
-- 增加 [持有与现在卖出的情景比较](docs/hold-sell-compare.md)。它落实纪律里已有的比较基准：增量净额相对于现在卖出，不是买入成本。字段写进交易记录和流动性修复输出模板，不另建技能，也不改入场或保护参考规则。
-- 命令是 `python3 scripts/hold_sell.py`。用十进制计算扣费后的增量、两结果盈亏平衡门槛、调用方给出的条件增量，以及对假设概率、上沿和滑点的敏感性。缺成本或概率不会被当成 0。概率可以省略，此时门槛仍可计算，但真实期望写「无法估计」。
-- 两结果模型不包含窗口结束仍未触及边界，也不决定两边谁先碰到。真实结论保持「检查不完整」。盈亏平衡门槛不是已测得概率。正的条件增量不是继续持有指令。
-- 例子在 [docs/examples/hold-sell/](docs/examples/hold-sell/README.md)。其中 300308 的价位只作回顾教学，不是默认参数，也不是券商核验。测试命令是 `python3 scripts/test_hold_sell.py`。通过不表示交易方法有效。
+- Added [hold versus sell now](docs/hold-sell-compare.md) using the existing benchmark of incremental net proceeds relative to selling now, independent of purchase cost. Added fields to the trade record and liquidity repair output template without creating a skill or changing entry or protective reference rules.
+- `python3 scripts/hold_sell.py` uses decimal arithmetic for after-cost increments, a two-outcome break-even threshold, conditional increments under caller assumptions and sensitivity to assumed probability, upper boundary and slippage. Missing costs and probabilities never default to zero. Omitting probability still allows threshold calculation. Mark actual expectation “cannot estimate”.
+- The two-outcome model omits expiry without either boundary being reached and cannot determine which boundary comes first. The real-world conclusion remains “check incomplete” (检查不完整). Break-even thresholds do not measure probability. Positive conditional increments cannot instruct continued holding.
+- See [hold/sell examples](docs/examples/hold-sell/README.md). The 300308 prices are retrospective teaching examples without default status or broker verification. Run `python3 scripts/test_hold_sell.py`. Passing does not validate trading performance.
 
 ## 2026-11-14.4
 
-- 入口页写明克隆实际交付什么：证据驱动的 A 股流动性修复研究、观察、盘前风险分析、交易记录和复盘。不交付行情或新闻适配器、实况抓取、券商连接、已安装的调度、自动交易、已验证盈利，也不会自动安装技能。原创环境的三条私人例程不随克隆提供。来源指南里的地址是参考链接，不是可执行适配器。
-- 快速开始改为用已有的 [合成走查 01](docs/examples/synthetic/01-complete-walkthrough.md)。该页是例子，不是当前市场建议。可粘贴的请求使用仓库里的真实路径。期望输出仍是该页已有的三问，不另写一套结论。
-- [AGENTS.md](AGENTS.md) 写明按任务阅读哪一份现有技能，以及仓库能力与宿主能力的分别。纪律正文、`scripts/check_docs.py` 和持续集成没有改。
+- Clarified clone contents. The repository supports evidence-based A-share liquidity repair research, observation, pre-open risk analysis, trade records and review. It provides no quote or news adapters, live retrieval, broker connection, installed scheduler, automated trading, validated profits or automatic skill installation. The original host's three private routines are excluded. Source guide addresses serve as references only.
+- Updated quick start to use [synthetic walkthrough 01](docs/examples/synthetic/01-complete-walkthrough.md), an example without current market advice. The ready-to-paste request uses actual repository paths and expects the same three answers already in the example.
+- [AGENTS.md](AGENTS.md) maps tasks to existing skills and distinguishes repository and host capabilities. The discipline, `scripts/check_docs.py` and continuous integration stayed unchanged.
 
 ## 2026-11-14.3
 
-- 增加文档检查命令 `python3 scripts/check_docs.py`。它检查相对链接、技能前言和示例 YAML、技能名与目录、证据和交易记录字段、十进制算式、合成例结论、公开文稿里的总资金或账户号，以及中英关键事实是否还在。
-- 同一命令里的自测会故意使用损坏的临时副本：断链、缺字段、错误的手数换算、不完整合成例却写成放行。这些副本不进入仓库。
-- GitHub Actions 在 pull request 和推送到 `main` 时运行该命令。工作流文件是 [.github/workflows/docs-check.yml](.github/workflows/docs-check.yml)。
-- 通过这次检查并不表示交易方法有效，也不是样本外检验。没有加入行情或新闻适配器。
+- Added `python3 scripts/check_docs.py` to check relative links, skill front matter and sample YAML, skill names and directories, evidence and trade record fields, decimal arithmetic, synthetic conclusions, public text for total capital or account numbers and the presence of key facts in English and Chinese.
+- The command tests itself with deliberately damaged temporary copies containing broken links, missing fields, incorrect lot conversions and approval of an incomplete synthetic example. These copies stay outside the repository.
+- GitHub Actions runs the command on pull requests and pushes to `main` through [.github/workflows/docs-check.yml](.github/workflows/docs-check.yml).
+- Passing provides neither performance validation nor out-of-sample testing. No quote or news adapters were added.
 
 ## 2026-11-14.2
 
-- 同一份 [交易记录](docs/trade-record.md) 用于盘前、入场或观察、持有或退出、复盘。检查只追加，不改计划快照，也不用后来的行情重写当时的结论。
-- 每次检查分开回答数据、结构和执行。结论包括「检查不完整」「结构尚可，可继续观察」「计划按现行规则不可执行」「尚不可上移保护参考」。英文页给出对应说法。
-- 证据条目要求来源、检索时间、as-of、会话、单位、复权口径、摘录和规则版本。口径空白或混用时，成交均价与价格的比较为「检查不完整」。
-- 计划卡写入板块、规则来源、可卖数量、申报约束、费用和融资利息口径。未知不编造。
-- 盘前模板增加「外部或隔夜事件观察」。知道隔夜下跌，不等于当时能在高点卖出，也不等于必须开盘卖出。没有新的新闻监听技能。
-- 合成走查在 [docs/examples/synthetic/](docs/examples/synthetic/README.md)。不完整或不可执行的例子不能读成放行。
-- [docs/strategy.md](docs/strategy.md) 的版本行改为 `2026-11-14.2`。
+- Adopted one [trade record](docs/trade-record.md) for pre-open checks, entry or observation, holding or exit, and review. Append checks without changing the plan snapshot or rewriting conclusions with later prices.
+- Answer data, structure and execution separately. Conclusions include “check incomplete” (检查不完整), “structure acceptable, continue observing”, “plan not executable under current rules” and “cannot yet raise the protective reference”. English pages provide equivalent phrases.
+- Evidence entries require source, retrieval time, as-of time, session, units, adjustment basis, excerpt and rule version. A missing or mixed basis makes the comparison of average trade price and price “check incomplete” (检查不完整).
+- Added board, trading rule source, sellable quantity, order constraints, fee basis and financing interest basis to the plan card. Leave unknowns unresolved.
+- Added “external or overnight event observations” to the pre-open template. Knowing of an overnight decline establishes neither an opportunity to sell at the high nor a requirement to sell at the open. No new news listener skill was added.
+- [Synthetic walkthroughs](docs/examples/synthetic/README.md) include incomplete and unexecutable cases. Neither constitutes approval.
+- Updated [docs/strategy.md](docs/strategy.md) to `2026-11-14.2`.
 
 ## 2026-11-14
 
-- 仓库所有者选择 MIT 许可证。版权人 Frank Cheng，年份 2026。再分发须保留版权声明和许可声明。正文是 [LICENSE](LICENSE)。
-- 支持的用法是在本仓库的完整克隆里阅读。不再把复制 `skills/` 写成安装方式。普通的 Cursor 或其他代理不会自动安装 `skills/*/SKILL.md`。[llms.txt](llms.txt) 只做导航。
-- 数据缺失、过期、冲突，或某项判断所需的计算口径仍未解决时，总结论必须包含「检查不完整」，并列出受影响的判断。英文页使用 "check incomplete"。
-- 写明支持范围：A 股、数个交易日至数周的流动性修复研究。不是已验证优势，不是实况数据产品，不会自动交易，也不是其他市场的通用短线框架。
-- 写明顺序：使用者输入，证据，入场或观察，持有或退出，复盘。以后的阶段会在同一份交易记录里分开回答数据是否足够且一致、结构是否仍支持假设、计划在当前规则下是否还能执行。那些模板本阶段没有写入。
-- 原创环境里的三条私人例程不属于本仓库，克隆之后也不存在。
-- [docs/strategy.md](docs/strategy.md) 的版本行改为 `2026-11-14`。2026-11-12 是纪律首次公开写入的日期，不是当前正文的版本。
+- The owner chose the MIT license, copyright Frank Cheng, 2026. Redistribution must retain the copyright and permission notices. See [LICENSE](LICENSE).
+- Documented supported use in a complete clone. Copying `skills/` ceased to be described as installation. Cursor and other agents do not automatically install `skills/*/SKILL.md`. [llms.txt](llms.txt) provides navigation only.
+- For missing, stale or conflicting data or a required unresolved calculation basis, include “check incomplete” (检查不完整) in the overall conclusion and list affected judgments.
+- Defined scope as A-share liquidity repair research over several trading days to several weeks. No validated edge, live data product, automated trading or general short-term framework for other markets is provided.
+- Established the sequence of user inputs, evidence, entry or observation, holding or exit, and review. Later stages would use one trade record to assess data sufficiency and consistency, structural support for the hypothesis and execution under current rules separately. Those templates were still pending at this stage.
+- The original environment's three private routines are absent from the repository and its clones.
+- Updated [docs/strategy.md](docs/strategy.md) to `2026-11-14`. The discipline first appeared publicly on 2026-11-12. That date identifies initial publication only.
 
-## 更早的公开正文
+## Earlier public material
 
-下列日期已经在 `2026-11-14` 之前的 `main` 上，这里只作索引。
+These dates already appeared on `main` before `2026-11-14` and are indexed here for reference.
 
-- 2026-11-13：流动性修复技能、盘前隔夜风险检查、证据约定、能力盘点、维护说明，以及一笔经授权的过程记录。
-- 2026-11-12：短线观察纪律和空白计划、复盘模板首次公开写入。
+- 2026-11-13 — liquidity repair skill, pre-open overnight risk checks, evidence contract, capability inventory, maintenance notes and one authorized trade history.
+- 2026-11-12 — first public short-term observation discipline and blank plan and review templates.

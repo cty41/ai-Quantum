@@ -1,22 +1,22 @@
-# 覆盖说明
+# Coverage and provenance
 
-下表记录操作配方第一次写入仓库时的分类。表中不引用私人会话或例程标识。单笔案例、证据约定，以及原创环境私人副本的界限，不在这张表里，见 [能力盘点](../../docs/inventory.md)。这些技能在完整克隆里阅读，复制目录出去不是支持的用法。
+The table records how procedures were classified when introduced. It excludes private session and routine identifiers. See the [capability inventory](../../docs/inventory.md) for individual cases, evidence conventions and boundaries of private host copies. Read skills in a complete clone. Standalone directory copies are unsupported.
 
-| 内容 | 类别 | 现在写在哪里 | 原先的缺口 |
+| Subject | Classification | Current location | Scope and earlier gaps |
 | --- | --- | --- | --- |
-| 数日至数周；先写假设和窗口；卖压、承接、历史区域余量；入场与持有退出分开；保护参考只在更高的有效回踩低点确认后上移；T+1、滑点、税费、融资利息；缺数不写成无风险 | 已确认纪律 | [docs/strategy.md](../../docs/strategy.md) | 全文不抄进技能 |
-| 单股收盘：阶段放量与长下影同时出现才提醒；无固定倍数；上影过长或收在开盘下则降级；次日融资或放量破低点可推翻 | 原始配方 | [SKILL.md](SKILL.md) 第 1 节，[indicators.md](indicators.md) | 纪律里只有价量原则，没有这套收盘字段和失败规则 |
-| 每个交易日对三只公开示例证券做收盘量能对照 | 后续扩展（2026-11-13） | [SKILL.md](SKILL.md) 第 2 节，[易中天示例](examples/yizhongtian.md) | 不是原始的单股形态提醒。没有部署成程序或已运行任务 |
-| 约 09:00 读取上一交易日融资；钝化不是逐日单调少还；净偿还不能识别强平；缺数不得通过 | 已确认读法 | [SKILL.md](SKILL.md) 第 3 节，[indicators.md](indicators.md) | 纪律只写了 T+1 滞后，没有时点、字段和失败路径 |
-| 数日假设与当日成交均价或冲高失败分开；已触发退出不撤销；更宽结构优先更小仓位，不临时下移保护、不摊低；余额不必到零；绝对余额与流通市值比例分开；比例不是账户杠杆或强平压力；历史分位不是见底概率；技能更新不改计划快照或正在运行的查看 | 2026-11-23.1 已确认纪律，仍未经回测 | [docs/strategy.md](../../docs/strategy.md)，[SKILL.md](SKILL.md) 第 3 至第 6 节 | 原先没有把这些误读写成单独边界 |
-| 跨午休仍持有时，下午开盘前补核官方新闻；已公布未生效事项留到生效或仓位已平；复盘可记过程缺陷，不用后来价格改写当时退出 | 2026-11-27 已确认纪律，仍未经回测 | [docs/strategy.md](../../docs/strategy.md)，[SKILL.md](SKILL.md)「持有窗口日历与午间信息检查」，[盘前技能](../pre-open-overnight-risk-check/SKILL.md) | 开盘前检查看不到当日午间发布。公告已交易不是撤下日历的理由 |
-| 5 分钟与 15 分钟同向和回踩；成交均价 = 成交额 / 股数；隔夜三层消化；常规收盘与盘后分开；昨收涨跌与日内涨跌分开 | 已确认操作说明 | [SKILL.md](SKILL.md) 第 4 节 | 纪律有原则。窗口、公式和隔夜层次在本次补上 |
-| 首次跌破已确认保护参考可立即提醒；两根短周期 K 线不推迟这次提醒，也不是已证明优势；保护价不是必须守到的卖出价，不保证成交 | 已确认操作说明 | [SKILL.md](SKILL.md) 第 6 节，纪律第 7 节已同步这几句 | 原先只写了上移条件和首次破位可预警，没有写明后两句限度 |
-| 区域按本轮急跌的有日期台阶构造，不写永久价位 | 方法，不是价位表 | [SKILL.md](SKILL.md) 第 7 节 | 不回填某一次的数字 |
-| 近 20 日是否含当日、停牌、复权、十字星比例 | 未解决 | [indicators.md](indicators.md) | 判断若依赖这些口径，总结论必须包含「检查不完整」。不在维护时补一个默认倍数 |
-| 同一份交易记录上的三问、输出模板和合成走查 | 2026-11-14.2 的记录约定 | [输出模板](output-template.md)，[交易记录](../../docs/trade-record.md) | 不另建技能。合成页不是行情 |
-| 持有与现在卖出的增量净额、两结果门槛和敏感性 | 2026-11-14.5 的演算，不是新的入场规则 | [情景比较](../../docs/hold-sell-compare.md)，`python3 scripts/hold_sell.py` | 纪律原有定性比较。演算不证明优势，也不评估结构 |
-| 新开仓两结果比较、双 IV 及市场宽度 | 后续扩展 | [情景比较](../../docs/hold-sell-compare.md)、[指标字典](indicators.md) | 情景比较给出打平所需胜率；每份观察记录填写市场宽度、两只 ETF 各自的 60/252 日收盘 IV 分位与覆盖、20 日实际波动率及差值，背景分歧保留原个股等级。 |
-| 天量或长下影的倍数、大额净买入的金额、两根 5 分钟 K 线、2R 或 3R、固定等待 15 或 30 分钟、固定百分比或固定天数 | 未验证 | [docs/strategy.md](../../docs/strategy.md) 第 9 节 | 仍不得写成默认执行条件 |
+| Several days to weeks, hypothesis and window first, selling pressure, support, room to historical zones, separate entry from hold/exit, raise protection only on a confirmed higher valid retest low, T+1, slippage, taxes, fees and interest, missing data cannot prove safety | Confirmed discipline | [Strategy](../../docs/strategy.md) | Full rules remain in the strategy. |
+| Single close alert requires locally expanded volume and a long lower wick together. No fixed multiple. Downgrade a long upper wick or close below open. Next-day financing or high-volume break of the low can overturn it. | Original procedure | [Skill](SKILL.md) §1, [indicators](indicators.md) | The discipline previously gave price/volume principles without these fields or failure rules. |
+| Compare closing volumes of three public examples each trading day | Later extension (2026-11-13) | [Skill](SKILL.md) §2, [Yi Zhong Tian](examples/yizhongtian.md) | Separate from the original single-stock alert. No deployed program or running job. |
+| Read prior-day financing around 09:00. Easing requires no monotonic decline. Net repayment cannot identify liquidations. Missing data cannot pass. | Confirmed interpretation | [Skill](SKILL.md) §3, [indicators](indicators.md) | Earlier discipline gave the T+1 lag without timing, fields or failure procedure. |
+| Separate multi-day hypotheses from intraday VWAP losses or failed surges. Keep triggered exits. Prefer smaller positions for wider structures. Never improvise lower protection or average down. Balance need not reach zero. Separate absolute balance from the float-value ratio, which measures neither account leverage nor liquidation pressure. Historical percentile gives no bottom probability. Skill edits leave snapshots and running checks unchanged. | Confirmed discipline 2026-11-23.1, still untested | [Strategy](../../docs/strategy.md), [skill](SKILL.md) §§3–6 | These misinterpretations previously lacked explicit boundaries. |
+| Recheck official news before afternoon trading when held over lunch. Keep pending arrangements until effective or flat. Review process defects without rewriting exits using later prices. | Confirmed discipline 2026-11-27, still untested | [Strategy](../../docs/strategy.md), [skill](SKILL.md) holding-window calendar, [pre-open skill](../pre-open-overnight-risk-check/SKILL.md) | Morning checks miss midday releases. Trading after announcement cannot justify calendar removal. |
+| Aligned 5- and 15-minute directions and retests, VWAP = turnover / shares, three layers of overnight digestion, separate regular from after-hours and previous-close returns from intraday returns | Confirmed operating guidance | [Skill](SKILL.md) §4 | Supplements principles with windows, formula and overnight layers. |
+| First break of confirmed protection can alert immediately. Two short bars cannot delay it or establish an edge. No need to wait for the level before considering exit. No fill guaranteed. | Confirmed operating guidance | [Skill](SKILL.md) §6, [strategy](../../docs/strategy.md) §7 | Originally only the raise condition and first-break warning were explicit. |
+| Construct zones from dated trading areas associated with the current sell-off | Method only | [Skill](SKILL.md) §7 | Never backfill individual case levels. |
+| Inclusion of today in 20 days, suspensions, adjustments, doji ratio | Unresolved | [Indicators](indicators.md) | Dependent judgments require **check incomplete** overall. Maintenance must not introduce default multiples. |
+| Three questions on one trade record, output template and synthetic walkthrough | Record convention 2026-11-14.2 | [Output template](output-template.md), [trade record](../../docs/trade-record.md) | No separate skill. Synthetic examples contain no real quotes. |
+| Incremental net proceeds from holding versus selling now, two-outcome threshold and sensitivity | Arithmetic 2026-11-14.5, no new entry rule | [Scenario comparison](../../docs/hold-sell-compare.md), `python3 scripts/hold_sell.py` | Extends the qualitative comparison. Cannot validate an edge or assess structure. |
+| Two outcomes for new entry, dual IV and breadth | Later extension | [Scenario comparison](../../docs/hold-sell-compare.md), [indicators](indicators.md) | Compute the break-even win rate. Every observation includes breadth and both ETFs' 60/252-day closing IV percentiles and coverage, 20-day realized volatility and spreads. Divergence leaves stock signal grades unchanged. |
+| Extreme-volume or lower-wick multiples, large net-buy amount, two 5-minute bars, 2R or 3R, fixed waits of 15 or 30 minutes, fixed percentages or days | Unvalidated | [Strategy](../../docs/strategy.md) §9 | Never treat as default execution conditions. |
 
-本仓库没有实时行情连接，也没有把上述钟点做成会自动运行的任务。
+This repository supplies no real-time quote connection or automatic jobs for those times.

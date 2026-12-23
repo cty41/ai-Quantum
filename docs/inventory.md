@@ -1,66 +1,68 @@
-# 能力盘点
+# Capability inventory
 
-整理日期：2026-11-13。私人例程的界限在 `2026-11-14` 写明。`2026-11-14.2` 补上交易记录，不重写收盘、融资、同业、成交均价和保护参考的操作步骤。`2026-11-23.1` 在同一技能里补上数日假设与当日信号的分离、仓位与保护的对应，以及融资余额的读法。`2026-11-27` 补上跨午休的下午开盘前官方新闻补核、已公布未生效事项留在观察日历上，以及复盘只记过程缺陷、不用后来价格改写当时退出。那些步骤仍在 [流动性修复技能](../skills/liquidity-repair/SKILL.md) 和 [指标字典](../skills/liquidity-repair/indicators.md)。盘前收集方法是 `2026-11-23`：原则驱动、必试覆盖审计、按影响链筛选，不限于突发重大负面。持有窗口内的基本面仍只检查突发重大负面。
+Compiled on 2026-11-13. The `2026-11-14` update clarified the boundaries of private routines. Version `2026-11-14.2` added the trade record and preserved existing procedures for closing prices, margin data, peers, average trade prices and protective references. Version `2026-11-23.1` distinguished multiday hypotheses from intraday signals, related position sizing to protection and clarified how to interpret margin balances. Version `2026-11-27` added official news checks before afternoon trading for positions held through lunch, retention of announced measures pending implementation, and process reviews that preserve agreed exits regardless of later prices.
 
-本页盘点的是研究材料，不是实况数据产品，也不是其他市场的通用短线框架。分析技能与数据适配分开；现在没有适配器。
+See the [liquidity repair skill](../skills/liquidity-repair/SKILL.md) and [indicator glossary](../skills/liquidity-repair/indicators.md) for procedures. The `2026-11-23` pre-open collection method follows principles, audits required channels and screens by impact pathway. It covers more than sudden material adverse events. Fundamental checks during the holding window remain limited to such events.
 
-一次即席抓取不等于已经打包的工具。工作区没有发现可独立分发的完整检查脚本，因此本仓库不收录脚本。下面「已有工具」指讨论中用过的能力，不是本仓库里的软件包。脚本细节现在无法复原，不能据此写成当时没有做任何取数。
+This inventory covers research materials. It provides neither live data nor a general short-term framework for other markets. Analysis skills remain separate from data adapters. No adapters are included.
 
-## 已有工具
+Ad hoc retrieval does not establish a packaged tool. The original inventory found no complete standalone retrieval and checking script for distribution, so none was included. Historical capabilities below refer to work performed during discussions. The scripts cannot be reconstructed in detail. This does not mean no data was retrieved.
 
-这些是历史能力，不是现成安装包，也没有在本次新增程序。
+## Historical tools
 
-| 能力 | 讨论中用过的部分 | 限度 |
+These capabilities were used previously. No installable packages or new programs accompanied this inventory.
+
+| Capability | Prior use | Limits |
 | --- | --- | --- |
-| 公开网页行情对照 | 曾用腾讯行情、东方财富报价或日 K、新浪行情做收盘和盘中对照 | 页面可延迟、缺数或失败。关键数字要双源。没有可分发脚本，也没有官方实盘终端 |
-| 收盘量能 | 约 15:15（Asia/Shanghai）读取已完成日 K 的开高低收、相对近 20 日的量、影线和是否假破 | 没有冻结倍数。原始规则是有形态才提醒。每日三只量能对照是后续扩展，不是已部署任务 |
-| 早盘融资 | 约 09:00 前后约 15 分钟；余额、买入、偿还、净额，占流通比例只作辅助。讨论中以交易所披露为主，并用东方财富、同花顺一类公开页交叉 | T+1，不是分钟资金流。到点未公布必须记缺数。净偿还不能识别强平 |
-| 盘中结构 | 2026-11-12 交易时段曾按约 5 分钟查看同业 5/15 分钟、保护参考和日内成交均价 | 有限期的人工查看，不是无限期服务。两根 5 分钟 K 线未经验证。执行有延迟，不能当硬止损。当时的状态快照不入库 |
-| 隔夜与盘后 | 交易期间用人工核对把常规收盘和盘后分开 | 不是已接通的实时新闻。方法现在在盘前技能里 |
+| Public quote comparisons | Compared closing and intraday prices using Tencent quotes, Eastmoney quotes or daily bars, and Sina quotes. | Pages can lag, omit data or fail. Check key figures against two sources. No distributable script or official live terminal. |
+| Closing volume | Around 15:15 Asia/Shanghai, checked completed daily OHLC, volume relative to the last 20 days, wicks and false breaks. | No frozen multiple. Originally alerts required a pattern. Daily three-stock volume comparison came later and is not deployed. |
+| Morning margin data | Around 09:00, roughly 15 minutes either side, checked balances, purchases, repayments and net changes. The free-float ratio was supplementary. Exchange disclosures were primary, cross-checked with public sites such as Eastmoney and Tonghuashun. | T+1 data cannot show minute-by-minute flows. Mark unpublished data missing at the check time. Net repayment cannot identify forced liquidation. |
+| Intraday structure | During trading on 2026-11-12, roughly every five minutes, checked peers on 5- and 15-minute intervals, protective references and intraday average trade prices. | Time-limited manual checks. Two five-minute bars remain unvalidated. Execution delays preclude relying on a hard stop. Historical state snapshots stay outside the repository. |
+| Overnight and after-hours | Manually distinguished regular closes from after-hours quotes during the trade. | No live news connection. The pre-open skill now describes the method. |
 
-没有发现可迁移的券商接口。原始拉取日志和临时状态文件不进入本仓库。
+No transferable broker interface was found. Exclude raw retrieval logs and temporary state files.
 
-## 仓库里的技能
+## Repository skills
 
-四份技能都在本仓库的 `skills/` 下，只在完整克隆里、从各自的 `SKILL.md` 所在位置阅读。其中 [短线观察对话原则](../skills/short-term-dialogue-principles/SKILL.md) 只写对话怎么谈，观察字段和判定仍在另两份观察技能里；[实盘记录技能](../skills/live-trade-log/SKILL.md) 只写已成交的追加和公开聚合，不写观察判定。普通的 Cursor 或其他代理不会自动安装它们。不要把这些目录复制到私人技能文件夹当作安装；其中指向 `../../docs` 的链接会失效。
+Read all four skills under `skills/` from their respective `SKILL.md` locations in a complete clone. [Short-Term Dialogue Principles](../skills/short-term-dialogue-principles/SKILL.md) covers conversation only. The two observation skills define fields and judgments. The [live trade log](../skills/live-trade-log/SKILL.md) covers only recording executed trades and aggregating public reports. Cursor and other agents do not install these automatically. Copying the directories into a private skills folder breaks links to `../../docs`.
 
-原创环境里可能另有私人副本。那些副本不属于本仓库，克隆之后不存在，也不会随仓库更新。下表只说明原创环境，不是克隆之后会得到的安装结果。
+The original environment may have separate private copies. Cloning and updating the repository neither installs nor updates them. This table describes the original host.
 
-| 原创环境中的私人名称 | 本仓库路径 | 关系 |
+| Private name on original host | Repository path | Relationship |
 | --- | --- | --- |
-| `liquidity-repair-trade-review` | [skills/liquidity-repair](../skills/liquidity-repair/SKILL.md) | 只存在于原创宿主。路径和名字不同。克隆得到的是右列这一份 |
-| `pre-open-overnight-risk-check` | [skills/pre-open-overnight-risk-check](../skills/pre-open-overnight-risk-check/SKILL.md) | 原创宿主里的同名文件仍是另一份私人副本。仓库中的这份写成于 2026-11-13，晚于案例里报告的 11 月 12 日卖出，不能说它已经指导了那次退出 |
+| `liquidity-repair-trade-review` | [skills/liquidity-repair](../skills/liquidity-repair/SKILL.md) | The private version exists only on the original host under a different name and path. Clones include the linked repository version. |
+| `pre-open-overnight-risk-check` | [skills/pre-open-overnight-risk-check](../skills/pre-open-overnight-risk-check/SKILL.md) | The private namesake is a separate file. The repository version was written on 2026-11-13, after the reported November 12 sale. It could not have guided that exit. |
 
-`short-term-dialogue-principles` 在原创环境里没有对应的私人副本。`live-trade-log` 也是本仓库新增的，原创环境里没有对应副本。
+The original environment has no corresponding private copies of `short-term-dialogue-principles` or the repository addition `live-trade-log`.
 
-不把证据分级、成交均价或保护参考再拆成新的微技能。它们留在这些观察技能和 [证据约定](evidence-contract.md) 里。
+Keep evidence grading, average trade prices and protective references in the observation skills and [evidence contract](evidence-contract.md). Avoid splitting them into smaller skills.
 
-## 可升格提示词
+## Reusable prompt conventions
 
-这些检查已经反复使用。适合写成输入输出约定，不适合各建一个技能。
+These recurring checks belong in input and output conventions. They need no separate skills.
 
-| 约定 | 现在放在哪里 |
+| Convention | Location |
 | --- | --- |
-| 截止时间、来源状态、事实 / 推断 / 缺口、建议与自述与券商核验分开 | [证据约定](evidence-contract.md)。本次新写入 |
-| 收盘量能、融资、同业与成交均价、保护参考上移和首次跌破 | 已在流动性修复技能和指标字典。本次不重写 |
-| 复盘时的成本口径、未结费用和无法正式计算的波动 | [复盘卡](templates/review.md)。本次补充分级 |
-| 开盘前先做隔夜检查，再做当日结构 | 两份观察技能开头的调用关系。盘前检查不代替价量 |
-| 一份交易记录、三个分开的问题、只追加的证据 | [交易记录](trade-record.md)，`2026-11-14.2`。不另建技能 |
-| 合成走查，含缺数、未解决窗口、口径冲突和跳空跌停 | [docs/examples/synthetic/](examples/synthetic/README.md)。不是行情，也不是测试命令 |
+| Cutoff, source status, facts, inferences and gaps, separate advice, self-reports and broker verification | [Evidence contract](evidence-contract.md), added with the inventory |
+| Closing volume, margin data, peers, average trade prices, raising a protective reference and its first breach | Existing liquidity repair skill and indicator glossary, unchanged in this inventory |
+| Cost basis, outstanding fees and excursions that cannot be formally calculated | [Review card](templates/review.md), with added evidence grades |
+| Overnight checks before local intraday structure | Opening instructions in the two observation skills. Price and volume still require review. |
+| One trade record, three distinct questions, append-only evidence | [Trade record](trade-record.md), `2026-11-14.2`. No additional skill. |
+| Synthetic walkthroughs with missing data, unresolved windows, incompatible bases and a gap to limit down | [Synthetic examples](examples/synthetic/README.md). These contain no live quotes or test commands. |
 
-状态用语仍用「结构尚可，可继续观察」「承接转弱」「结构破坏」「数据不足」「检查不完整」「计划按现行规则不可执行」「尚不可上移保护参考」，不用颜色简称。
+Use explicit statuses instead of color codes. They include “structure acceptable, continue observing”, “weakening support”, “broken structure”, “insufficient data”, “check incomplete” (检查不完整), “plan not executable under current rules” and “cannot yet raise the protective reference”.
 
-## 缺失能力
+## Missing capabilities
 
-| 缺口 | 说明 | 本次做什么 |
+| Gap | Limitation | Treatment |
 | --- | --- | --- |
-| 券商成交与费用核验 | 没有交割单、精确成交时间和卖出费用、利息时，不能做绩效审计 | 只在复盘卡里留空。实盘记录靠自述成交，`scripts/live_log.py` 只做本地账本校验和公开聚合，不接券商。不做成交易技能 |
-| 可分发的只读取数适配 | 取数曾经即席发生，但没有稳定的取数脚本可放入仓库 | 记录为以后的缺口。现在不新增取数脚本或安装接口。`scripts/hold_sell.py` 只做离线十进制比较，不是行情适配 |
-| 实时新闻或盘中电报 | 现有做法是到截止时点核对已经打开的页面 | 继续用盘前技能里的外部或隔夜事件观察。不另建监听，不写成黑天鹅预测 |
-| 已授权的官方行情接口 | 可见实践是公开网页 | 有授权后再替换来源，输出约定保持不变 |
-| 冻结规则后的样本外检验 | 一次有记录的买卖不能证明统计优势 | 仍是研究流程，不是新技能 |
-| 原创环境的私人例程 | 原创宿主里另有三条私人例程。定义不在本仓库 | 它们不是仓库事实。克隆之后不存在。不导出、不修改、不记录接收人或标识 |
+| Broker execution and fee verification | Performance audits require contract notes, precise fill times, sale fees and interest. | Leave unknowns blank in the review card. Trade records rely on self-reported fills. `scripts/live_log.py` validates the local ledger and aggregates public data only. It has no broker connection or trading role. |
+| Distributable read-only data adapter | Past retrieval was ad hoc. No stable script is available to include. | Track as a future gap. Add no retrieval script or installation interface now. `scripts/hold_sell.py` performs offline decimal comparisons only. |
+| Live news or intraday wires | Current practice checks pages opened by the cutoff. | Use external or overnight event observations in the pre-open skill. Add no listener or claim to predict extreme events. |
+| Authorized official quote interface | Documented practice uses public web pages. | Replace sources only with authorization. Keep the output contract unchanged. |
+| Out-of-sample tests after rules are frozen | One documented trade cannot establish an edge. | Keep this as a research process without a separate skill. |
+| Private routines on the original host | The three private routines have no definitions in this repository. | Clones do not include them. Never export or modify them or record recipients or identifiers. |
 
-公开钟点示例仍只在两份观察技能的示例配置里：盘前名义 08:30、融资约 09:00、收盘约 15:15（均为 Asia/Shanghai）。它们是例子，不是那三条私人例程的定义，也不是完成保证。克隆不会创建这三条例程。
+The public configuration examples in the two observation skills show a nominal 08:30 pre-open start, margin checks around 09:00 and closing checks around 15:15, all Asia/Shanghai. These examples define no private routines and guarantee no completion times. Cloning creates none of the three routines.
 
-历史观察：[四组 A 股修复观察](cases/2026-12-liquidity-observations.md)。
+See [four historical A-share repair observations](cases/2026-12-liquidity-observations.md).
